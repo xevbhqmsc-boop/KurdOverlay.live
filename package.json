@@ -1,0 +1,10 @@
+{
+  "name": "kurdoverlay-local",
+  "version": "1.5.9",
+  "description": "KurdOverlay - TikTok LIVE Dashboard (Local)",
+  "scripts": {
+    "start": "start.bat",
+    "server": "python server.py",
+    "tiktok": "cd tiktok-service && npm start"
+  }
+}
