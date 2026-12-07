@@ -1,0 +1,17 @@
+{
+  "name": "kurdoverlay-tiktok-service",
+  "version": "1.0.0",
+  "description": "KurdOverlay TikTok LIVE Service",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@tiktool/live": "^2.12.1",
+    "express": "^4.22.2",
+    "ws": "^8.16.0"
+  }
+}
