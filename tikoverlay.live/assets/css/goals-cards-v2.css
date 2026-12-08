@@ -1,0 +1,228 @@
+/* ============================================================
+   Goals cards v2 — KurdOverlay
+   Preview-first card (400px) + compact footer
+   (title + copy / test / settings / reset)
+
+   Scoped to #goalsView so it never touches any other page.
+   Loaded AFTER donation-goal-card.css.
+   ============================================================ */
+
+/* ---------- card shell ---------- */
+#goalsView .overlays-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+#goalsView .ko-dg-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 480px;
+  padding: 0;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #131e27;
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.35),
+    0 8px 10px -6px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.2s ease;
+  overflow: hidden;
+}
+
+#goalsView .ko-dg-card:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* ---------- preview on top, fixed 400px ---------- */
+#goalsView .ko-dg-card .ko-dg-preview {
+  order: -2;
+  position: relative;
+  flex: 0 0 400px;
+  height: 400px;
+  min-height: 400px;
+  padding: 0;
+  background:
+    radial-gradient(circle at 50% 60%, rgba(37, 99, 235, 0.15) 0%, transparent 70%),
+    rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#goalsView .ko-dg-card .ko-dg-preview-frame {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+#goalsView .ko-dg-card .ko-dg-preview iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* ---------- follow-goal gauge bar ---------- */
+/* بطلب المستخدم: شريط التقدّم العائم (اللي فيه أيقونة الشخص) مش ظاهر في الكرت.
+   العنصر باقي في الـDOM — لإرجاعه، احذف هذي القاعدة فقط. */
+#goalsView .ko-dg-card .ko-dg-gauge {
+  display: none !important;
+}
+
+/* ---------- footer ---------- */
+#goalsView .ko-dg-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px 14px;
+  background: #131e27;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#goalsView .ko-dg-foot__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+#goalsView .ko-dg-foot__top .ko-dg-title-area {
+  min-width: 0;
+  gap: 8px;
+}
+
+#goalsView .ko-dg-foot__top .ko-dg-title-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+
+#goalsView .ko-dg-foot__top .ko-dg-title-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+}
+
+#goalsView .ko-dg-foot__top .ko-dg-title-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+#goalsView .ko-dg-foot__copy {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+#goalsView .ko-dg-foot__copy:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+#goalsView .ko-dg-foot__copy.is-copied {
+  background: rgba(34, 197, 94, 0.22);
+  color: #4ade80;
+}
+
+#goalsView .ko-dg-foot__copy svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- actions row (test / settings / reset) ---------- */
+#goalsView .ko-dg-foot .ko-dg-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+#goalsView .ko-dg-foot .ko-dg-action-btn {
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+#goalsView .ko-dg-foot .ko-dg-action-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+#goalsView .ko-dg-foot .ko-dg-action-btn.with-label {
+  flex: 1 1 0;
+  padding: 0 10px;
+}
+
+#goalsView .ko-dg-foot .ko-dg-action-btn:not(.with-label) {
+  flex: 0 0 40px;
+  width: 40px;
+  padding: 0;
+}
+
+/* ---------- moved bars inside the settings modal ---------- */
+#modal-root .modal-body .ko-dg-moved {
+  margin-top: 16px;
+  padding-top: 0;
+}
+
+#modal-root .modal-body .ko-dg-moved:first-child {
+  margin-top: 0;
+}
+
+#modal-root .modal-body .ko-dg-style-bar,
+#modal-root .modal-body .ko-dg-url-bar {
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* the design picker is opened from inside the settings modal now,
+   so it has to stack above it */
+#modal-root .ko-dg-style-modal.active {
+  z-index: 10050;
+}
+
+#modal-root .modal-body .ko-dg-url-glass {
+  height: 40px;
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+/* the copy button lives on the card footer (outside), so the copy button
+   inside the settings modal is not needed */
+#modal-root .modal-body .ko-dg-copy {
+  display: none;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  #goalsView .overlays-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,1912 @@
+/* ============================================================
+   Donation Goal Card — KurdOverlay
+   Sawtik-style widget card (header / style picker / url / preview)
+   Scoped with .ko-dg-* so it never leaks into the rest of the UI.
+   ============================================================ */
+
+.ko-dg-card {
+  --ko-line: rgba(255, 255, 255, 0.08);
+  --ko-line-strong: rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ---------- header ---------- */
+.ko-dg-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--ko-line);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.ko-dg-title-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ko-dg-title-icon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(239,68,68, 0.14);
+  border: 1px solid rgba(239,68,68, 0.28);
+  color: var(--primary-color-light, #f87171);
+}
+
+.ko-dg-title-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ko-dg-title-text {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ko-dg-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.ko-dg-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.ko-dg-action-btn:hover {
+  background: rgba(239,68,68, 0.16);
+  border-color: rgba(239,68,68, 0.4);
+  color: #fff;
+}
+
+.ko-dg-action-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ko-dg-action-btn.with-label {
+  padding: 0 11px;
+}
+
+.ko-dg-action-btn.with-label > span {
+  line-height: 1;
+}
+
+.ko-dg-action-btn--danger:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fff;
+}
+
+/* ---------- style picker bar ---------- */
+.ko-dg-style-bar {
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--ko-line);
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.ko-dg-style-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--ko-line-strong);
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+  text-align: right;
+}
+
+.ko-dg-style-trigger:hover {
+  border-color: rgba(239,68,68, 0.45);
+  background: rgba(239,68,68, 0.08);
+}
+
+.ko-dg-style-trigger__icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  color: var(--primary-color-light, #f87171);
+}
+
+.ko-dg-style-trigger__current {
+  margin-inline-start: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(239,68,68, 0.18);
+  border: 1px solid rgba(239,68,68, 0.35);
+  color: #ffdbdf;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ko-dg-style-trigger__chevron {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  opacity: 0.7;
+}
+
+/* ---------- url bar ---------- */
+.ko-dg-url-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--ko-line);
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.ko-dg-url-glass {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+  background: rgba(38,8,8, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.ko-dg-url {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--text-secondary);
+  padding: 9px 34px 9px 12px;
+  font-size: 12px;
+  font-family: 'Consolas', 'Monaco', monospace;
+  direction: ltr;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+
+.ko-dg-url-lock {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.ko-dg-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(239,68,68, 0.35);
+  background: rgba(239,68,68, 0.14);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+  white-space: nowrap;
+}
+
+.ko-dg-copy:hover {
+  background: rgba(239,68,68, 0.24);
+  border-color: rgba(239,68,68, 0.55);
+}
+
+.ko-dg-copy svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- live preview ---------- */
+.ko-dg-preview {
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.ko-dg-preview-frame {
+  position: relative;
+  flex: 1;
+  display: flex;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.3);
+  min-height: 260px;
+}
+
+.ko-dg-preview iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
+  border: 0;
+  display: block;
+}
+
+/* ---------- style picker modal ---------- */
+.ko-dg-style-modal__content {
+  max-width: 720px;
+  width: 94%;
+}
+
+.ko-dg-style-modal__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* "selected design" chip shown next to the picker title */
+.ko-dg-style-modal__current {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  margin-inline-end: 14px;
+  padding: 5px 12px 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text-primary, #fff);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.ko-dg-style-modal__current svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--primary-color, #ef4444);
+}
+
+.ko-dg-style-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  padding: 16px 6px;
+}
+
+@media (max-width: 560px) {
+  .ko-dg-style-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ko-dg-style-card {
+  position: relative;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ko-dg-style-card:hover {
+  border-color: rgba(239,68,68, 0.45);
+  transform: translateY(-2px);
+}
+
+.ko-dg-style-card:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.ko-dg-style-card.is-active {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 1px var(--primary-rgba-40), 0 8px 26px rgba(239,68,68, 0.18);
+}
+
+.ko-dg-style-card__radio {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 3;
+}
+
+.ko-dg-style-card.is-active .ko-dg-style-card__radio {
+  border-color: var(--primary-color);
+}
+
+.ko-dg-style-card.is-active .ko-dg-style-card__radio::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--primary-color);
+}
+
+.ko-dg-style-card__preview {
+  position: relative;
+  height: 150px;
+  background: #000;
+  overflow: hidden;
+}
+
+.ko-dg-style-card__preview iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+}
+
+.ko-dg-style-card__label {
+  padding: 10px 12px;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ko-dg-style-card.is-active .ko-dg-style-card__label {
+  color: #fff;
+}
+
+/* ============================================================
+   Follow Goal — 3D neon / glass redesign (2026-11-15)
+   Scoped to .ko-dg-card--follow and #followGoalStylePickerModal,
+   so the donation / like / gift cards keep their current look.
+   Palette: deep black · neon red · dark cherry · metallic silver.
+   ============================================================ */
+
+.ko-dg-card.ko-dg-card--follow {
+  --fg-neon: #ff2f45;
+  --fg-neon-soft: #ff6b7a;
+  --fg-cherry: #8c0f1e;
+  --fg-cherry-deep: #3d060c;
+  --fg-silver: #e8ecf3;
+  --fg-silver-dim: #9aa2ad;
+  --fg-ink: #080304;
+  --fg-line: rgba(255, 255, 255, 0.1);
+  --fg-line-soft: rgba(255, 255, 255, 0.06);
+  --fg-progress: 0%;
+  position: relative;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 47, 69, 0.14), transparent 58%),
+    radial-gradient(100% 80% at 0% 100%, rgba(140, 15, 30, 0.18), transparent 62%),
+    linear-gradient(158deg, rgba(34, 9, 13, 0.94) 0%, rgba(11, 4, 6, 0.97) 46%, rgba(28, 6, 11, 0.95) 100%);
+  box-shadow:
+    0 34px 70px -34px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(255, 47, 69, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.7);
+  isolation: isolate;
+}
+
+.ko-dg-card.ko-dg-card--follow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(140, 15, 30, 0.25) 12%,
+    var(--fg-neon) 50%,
+    rgba(140, 15, 30, 0.25) 88%,
+    transparent 100%);
+  background-size: 220% 100%;
+  box-shadow: 0 0 16px rgba(255, 47, 69, 0.8), 0 0 42px rgba(255, 47, 69, 0.32);
+  opacity: 0.95;
+  z-index: 3;
+  animation: koFgTopSweep 6s linear infinite;
+}
+
+.ko-dg-card.ko-dg-card--follow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(70% 50% at 88% 6%, rgba(255, 47, 69, 0.13), transparent 70%),
+    radial-gradient(60% 45% at 8% 98%, rgba(255, 47, 69, 0.08), transparent 72%);
+}
+
+.ko-dg-card.ko-dg-card--follow > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ko-dg-card--follow button,
+.ko-dg-card--follow input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ko-dg-card--follow :is(button, input):focus-visible {
+  outline: 2px solid var(--fg-neon);
+  outline-offset: 2px;
+}
+
+/* ---------- header ---------- */
+.ko-dg-card--follow .ko-dg-header {
+  position: relative;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 0;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 47, 69, 0.16), transparent 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.015) 55%, rgba(0, 0, 0, 0.22) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+}
+
+.ko-dg-card--follow .ko-dg-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 47, 69, 0.45), rgba(255, 255, 255, 0.16), transparent);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.ko-dg-card--follow .ko-dg-title-area {
+  gap: 12px;
+}
+
+.ko-dg-card--follow .ko-dg-title-icon {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.03) 42%, rgba(0, 0, 0, 0.4) 100%),
+    linear-gradient(160deg, #3c0a11 0%, #160407 72%);
+  color: #ffd9dd;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.7),
+    0 8px 18px -8px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(255, 47, 69, 0.14),
+    0 0 24px -8px rgba(255, 47, 69, 0.6);
+  transform: none;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.35s ease;
+  overflow: hidden;
+}
+
+.ko-dg-card--follow .ko-dg-title-icon::before {
+  content: '';
+  position: absolute;
+  inset: -35%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 47, 69, 0.55), transparent 66%);
+  filter: blur(7px);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.ko-dg-card--follow .ko-dg-title-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.45) 0%, transparent 38%);
+  mix-blend-mode: screen;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.ko-dg-card--follow .ko-dg-title-icon svg {
+  position: relative;
+  z-index: 1;
+  width: 19px;
+  height: 19px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 6px rgba(255, 47, 69, 0.55));
+}
+
+.ko-dg-card--follow .ko-dg-title-text {
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  background: linear-gradient(180deg, #ffffff 0%, #eef1f6 34%, #a9b0ba 62%, #f7f9fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85));
+}
+
+.ko-dg-card--follow .ko-dg-actions {
+  gap: 7px;
+}
+
+.ko-dg-card--follow .ko-dg-action-btn {
+  position: relative;
+  height: 34px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.03) 46%, rgba(0, 0, 0, 0.28) 100%),
+    linear-gradient(180deg, #2b0a10 0%, #160407 100%);
+  color: #e9edf4;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.62),
+    0 5px 12px -6px rgba(0, 0, 0, 0.95);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  overflow: hidden;
+}
+
+.ko-dg-card--follow .ko-dg-action-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(110deg, transparent 24%, rgba(255, 255, 255, 0.3) 48%, transparent 64%);
+  transform: translateX(-130%);
+  transition: transform 0.55s ease;
+  pointer-events: none;
+}
+
+.ko-dg-card--follow .ko-dg-action-btn svg,
+.ko-dg-card--follow .ko-dg-action-btn i {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.3, 1), filter 0.3s ease;
+}
+
+.ko-dg-card--follow .ko-dg-action-btn > span {
+  position: relative;
+  z-index: 1;
+}
+
+/* icon-only metallic buttons: the label stays in the DOM (and for
+   screen readers) but no longer widens the header */
+.ko-dg-card--follow .ko-dg-action-btn.with-label {
+  width: 34px;
+  padding: 0;
+  gap: 0;
+}
+
+.ko-dg-card--follow .ko-dg-action-btn.with-label > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ko-dg-card--follow .ko-dg-action-btn:active {
+  transform: translateY(1px) scale(0.985);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.75),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 6px -4px rgba(0, 0, 0, 0.9);
+}
+
+.ko-dg-card--follow .ko-dg-action-btn--danger {
+  border-color: rgba(255, 106, 122, 0.4);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 44%, rgba(0, 0, 0, 0.16) 100%),
+    linear-gradient(180deg, #d1122a 0%, #8d0918 100%);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.45),
+    0 6px 16px -8px rgba(255, 47, 69, 0.95),
+    0 0 20px -10px rgba(255, 47, 69, 0.9);
+}
+
+.ko-dg-card--follow #followGoalSettingsBtn i,
+.ko-dg-card--follow #followGoalResetBtn i {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7));
+}
+
+/* ---------- style picker trigger ---------- */
+.ko-dg-card--follow .ko-dg-style-bar {
+  padding: 12px 18px;
+  border-bottom: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(0, 0, 0, 0.2));
+}
+
+.ko-dg-card--follow .ko-dg-style-trigger {
+  position: relative;
+  padding: 11px 14px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.015) 52%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(180deg, rgba(40, 10, 15, 0.5), rgba(12, 4, 6, 0.6));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.55),
+    0 10px 22px -16px rgba(0, 0, 0, 0.95);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  overflow: hidden;
+}
+
+.ko-dg-card--follow .ko-dg-style-trigger::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.16) 48%, transparent 62%);
+  transform: translateX(-130%);
+  transition: transform 0.6s ease;
+  pointer-events: none;
+}
+
+.ko-dg-card--follow .ko-dg-style-trigger > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ko-dg-card--follow .ko-dg-style-trigger:active {
+  transform: translateY(1px) scale(0.996);
+}
+
+.ko-dg-card--follow .ko-dg-style-trigger__icon {
+  width: 17px;
+  height: 17px;
+  padding: 4px;
+  border-radius: 8px;
+  box-sizing: content-box;
+  color: #ff9aa5;
+  background: radial-gradient(circle at 32% 26%, rgba(255, 47, 69, 0.4), rgba(0, 0, 0, 0.4) 72%);
+  border: 1px solid rgba(255, 47, 69, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 14px -6px rgba(255, 47, 69, 0.9);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7));
+}
+
+.ko-dg-card--follow .ko-dg-style-trigger__current {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 46%, rgba(0, 0, 0, 0.32) 100%),
+    linear-gradient(180deg, #5c0a14, #2a0509);
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 3px rgba(0, 0, 0, 0.6),
+    0 0 16px -5px rgba(255, 47, 69, 0.8);
+}
+
+.ko-dg-card--follow .ko-dg-style-trigger__chevron {
+  opacity: 0.85;
+  color: var(--fg-silver-dim);
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+
+/* ---------- url bar ---------- */
+.ko-dg-card--follow .ko-dg-url-bar {
+  padding: 12px 18px;
+  border-bottom: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.06));
+}
+
+.ko-dg-card--follow .ko-dg-url-glass {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.42) 100%);
+  box-shadow:
+    inset 0 2px 9px rgba(0, 0, 0, 0.85),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ko-dg-card--follow .ko-dg-url-glass:focus-within {
+  border-color: rgba(255, 47, 69, 0.6);
+  box-shadow:
+    inset 0 2px 9px rgba(0, 0, 0, 0.85),
+    0 0 0 3px rgba(255, 47, 69, 0.16),
+    0 0 24px -6px rgba(255, 47, 69, 0.85);
+}
+
+.ko-dg-card--follow .ko-dg-url {
+  color: #dfe4ec;
+  caret-color: var(--fg-neon);
+}
+
+.ko-dg-card--follow .ko-dg-url-lock {
+  stroke: var(--fg-silver-dim);
+  filter: drop-shadow(0 0 6px rgba(255, 47, 69, 0.35));
+}
+
+.ko-dg-card--follow .ko-dg-copy {
+  position: relative;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 128, 140, 0.55);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.06) 44%, rgba(0, 0, 0, 0.14) 100%),
+    linear-gradient(180deg, #ff3a4f 0%, #c40f24 58%, #8d0918 100%);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.45),
+    0 10px 20px -10px rgba(255, 47, 69, 0.95),
+    0 0 24px -12px rgba(255, 47, 69, 0.95);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  overflow: hidden;
+}
+
+.ko-dg-card--follow .ko-dg-copy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(110deg, transparent 26%, rgba(255, 255, 255, 0.45) 48%, transparent 64%);
+  transform: translateX(-130%);
+  transition: transform 0.55s ease;
+  pointer-events: none;
+}
+
+.ko-dg-card--follow .ko-dg-copy > * {
+  position: relative;
+  z-index: 1;
+  transition: opacity 0.18s ease;
+}
+
+.ko-dg-card--follow .ko-dg-copy:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* success state (class is added by donation-goal-card.js) */
+.ko-dg-card--follow .ko-dg-copy.is-copied {
+  border-color: rgba(255, 255, 255, 0.85);
+  background:
+    linear-gradient(180deg, #ffffff 0%, #e7ebf2 46%, #b9c0ca 100%);
+  color: #46060e;
+  text-shadow: none;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -2px 4px rgba(0, 0, 0, 0.18),
+    0 0 0 3px rgba(255, 255, 255, 0.14),
+    0 0 30px -4px rgba(255, 47, 69, 0.95);
+}
+
+.ko-dg-card--follow .ko-dg-copy.is-copied > * {
+  opacity: 0;
+}
+
+.ko-dg-card--follow .ko-dg-copy.is-copied::before {
+  content: '\2713';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #8d0918;
+  z-index: 2;
+  animation: koFgCheckPop 0.32s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+/* ---------- 3D goal gauge ---------- */
+.ko-dg-card--follow .ko-dg-gauge {
+  position: relative;
+  margin: 12px 18px 0;
+  padding: 14px 16px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    radial-gradient(120% 170% at 50% -45%, rgba(255, 47, 69, 0.24), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 42%, rgba(0, 0, 0, 0.36) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -2px 9px rgba(0, 0, 0, 0.62),
+    0 18px 34px -24px rgba(0, 0, 0, 0.95);
+  overflow: hidden;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.ko-dg-card--follow .ko-dg-gauge::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 45%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent);
+  transform: translateY(-120%);
+  animation: koFgScan 6.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.ko-dg-card--follow .ko-dg-gauge__top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ko-dg-card--follow .ko-dg-gauge__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ko-dg-card--follow .ko-dg-gauge__stat--goal {
+  align-items: flex-end;
+  text-align: left;
+}
+
+.ko-dg-card--follow .ko-dg-gauge__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.28));
+  color: #ff8b97;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 10px -6px rgba(0, 0, 0, 0.9);
+}
+
+.ko-dg-card--follow .ko-dg-gauge__label svg {
+  width: 12px;
+  height: 12px;
+  filter: drop-shadow(0 0 5px rgba(255, 47, 69, 0.55));
+}
+
+.ko-dg-card--follow .ko-dg-gauge__value {
+  font-size: 1.6rem;
+  line-height: 1.05;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3px;
+  background: linear-gradient(180deg, #ffffff 0%, #eef1f6 32%, #a9b0ba 60%, #f7f9fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.75)) drop-shadow(0 0 12px rgba(255, 47, 69, 0.22));
+  transition: opacity 0.3s ease;
+}
+
+.ko-dg-card--follow .ko-dg-gauge__percent {
+  position: relative;
+  flex: 0 0 auto;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  background: conic-gradient(from 220deg, #ff2f45 0%, #6d0713 32%, #ff5a6b 54%, #6d0713 78%, #ff2f45 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 12px 24px -12px rgba(255, 47, 69, 0.95),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  transition: opacity 0.3s ease, box-shadow 0.35s ease;
+}
+
+.ko-dg-card--follow .ko-dg-gauge__percent::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 24%, #2c0a11, #0b0305 72%);
+  box-shadow:
+    inset 0 2px 7px rgba(0, 0, 0, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.ko-dg-card--follow .ko-dg-gauge__percent::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 47, 69, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ko-dg-card--follow .ko-dg-gauge__percent > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ko-dg-card--follow .ko-dg-gauge__percent-num {
+  font-size: 1.08rem;
+  line-height: 1;
+}
+
+.ko-dg-card--follow .ko-dg-gauge__percent-sign {
+  font-size: 0.68rem;
+  line-height: 1;
+  opacity: 0.85;
+  margin-inline-start: 1px;
+}
+
+.ko-dg-card--follow .ko-dg-gauge__track {
+  position: relative;
+  z-index: 1;
+  margin-top: 13px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, #090203 0%, #1c0609 100%);
+  box-shadow:
+    inset 0 3px 9px rgba(0, 0, 0, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+
+.ko-dg-card--follow .ko-dg-gauge__fill {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-start: 1px;
+  width: var(--fg-progress, 0%);
+  max-width: calc(100% - 2px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff8a97 0%, #ff2f45 38%, #c40f24 70%, #7d0714 100%);
+  box-shadow:
+    0 0 14px rgba(255, 47, 69, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.45);
+  transition: width 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+.ko-dg-card--follow .ko-dg-gauge__fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 18%, rgba(255, 255, 255, 0.5) 46%, transparent 66%);
+  transform: translateX(-120%);
+  animation: koFgFillSheen 3.8s ease-in-out infinite;
+}
+
+.ko-dg-card--follow .ko-dg-gauge__ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 10%);
+  opacity: 0.28;
+  mix-blend-mode: overlay;
+}
+
+.ko-dg-card--follow .ko-dg-gauge__burst {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 60%, rgba(255, 47, 69, 0.5), transparent 62%);
+}
+
+.ko-dg-card--follow .ko-dg-gauge.is-loading .ko-dg-gauge__value,
+.ko-dg-card--follow .ko-dg-gauge.is-loading .ko-dg-gauge__percent {
+  opacity: 0.35;
+}
+
+.ko-dg-card--follow .ko-dg-gauge.is-complete {
+  border-color: rgba(255, 47, 69, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 9px rgba(0, 0, 0, 0.62),
+    0 0 32px -8px rgba(255, 47, 69, 0.75),
+    0 18px 34px -24px rgba(0, 0, 0, 0.95);
+  animation: koFgCompleteGlow 2.6s ease-in-out infinite;
+}
+
+.ko-dg-card--follow .ko-dg-gauge.is-complete .ko-dg-gauge__percent::after {
+  animation: koFgRingPulse 1.9s ease-out infinite;
+}
+
+.ko-dg-card--follow .ko-dg-gauge.is-complete .ko-dg-gauge__fill {
+  animation: koFgFillPulse 1.9s ease-in-out infinite;
+}
+
+.ko-dg-card--follow .ko-dg-gauge.is-complete .ko-dg-gauge__burst {
+  animation: koFgBurst 0.9s ease-out;
+}
+
+/* ---------- live preview frame ---------- */
+.ko-dg-card--follow .ko-dg-preview {
+  position: relative;
+  padding: 14px 18px 20px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.32) 100%);
+}
+
+.ko-dg-card--follow .ko-dg-preview::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 8px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 47, 69, 0.3), transparent 70%);
+  filter: blur(7px);
+  pointer-events: none;
+}
+
+.ko-dg-card--follow .ko-dg-preview-frame {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.42));
+  box-shadow:
+    0 26px 46px -26px rgba(0, 0, 0, 0.98),
+    0 0 0 1px rgba(255, 47, 69, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -20px 44px -26px rgba(255, 47, 69, 0.4);
+  isolation: isolate;
+}
+
+.ko-dg-card--follow .ko-dg-preview-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, transparent 18%),
+    radial-gradient(120% 100% at 50% 120%, rgba(255, 47, 69, 0.16), transparent 62%);
+  opacity: 0.8;
+}
+
+.ko-dg-card--follow .ko-dg-preview-frame::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -32%;
+  width: 32%;
+  height: 2px;
+  border-radius: 2px;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 107, 122, 0.95), rgba(255, 255, 255, 0.95), transparent);
+  filter: blur(0.4px);
+  animation: koFgBorderSlide 6.5s ease-in-out infinite;
+}
+
+.ko-dg-card--follow .ko-dg-preview iframe {
+  position: relative;
+  z-index: 1;
+  border-radius: 15px;
+  background: transparent;
+}
+
+/* ---------- hover / pointer-fine only ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .ko-dg-card--follow .ko-dg-title-icon:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      inset 0 -2px 6px rgba(0, 0, 0, 0.7),
+      0 12px 22px -10px rgba(0, 0, 0, 0.95),
+      0 0 0 1px rgba(255, 47, 69, 0.3),
+      0 0 34px -6px rgba(255, 47, 69, 0.85);
+  }
+
+  .ko-dg-card--follow .ko-dg-action-btn:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 47, 69, 0.5);
+    color: #fff;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 46%, rgba(0, 0, 0, 0.24) 100%),
+      linear-gradient(180deg, #3d0d15 0%, #1c0509 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.4),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.62),
+      0 10px 20px -10px rgba(0, 0, 0, 0.95),
+      0 0 24px -8px rgba(255, 47, 69, 0.85);
+  }
+
+  .ko-dg-card--follow .ko-dg-action-btn:hover::after {
+    transform: translateX(130%);
+  }
+
+  .ko-dg-card--follow #followGoalSettingsBtn:hover i {
+    transform: rotate(120deg);
+    filter: drop-shadow(0 0 6px rgba(255, 47, 69, 0.9));
+  }
+
+  .ko-dg-card--follow #followGoalResetBtn:hover i {
+    transform: rotate(-180deg);
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.85));
+  }
+
+  .ko-dg-card--follow #followGoalDemoFillBtn:hover i {
+    transform: scale(1.2);
+    filter: drop-shadow(0 0 7px rgba(255, 47, 69, 0.95));
+  }
+
+  .ko-dg-card--follow .ko-dg-action-btn--danger:hover {
+    border-color: rgba(255, 140, 152, 0.65);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.06) 44%, rgba(0, 0, 0, 0.14) 100%),
+      linear-gradient(180deg, #ef1a34 0%, #9c0a1a 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.45),
+      0 12px 24px -10px rgba(255, 47, 69, 1),
+      0 0 28px -8px rgba(255, 47, 69, 1);
+  }
+
+  .ko-dg-card--follow .ko-dg-style-trigger:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255, 47, 69, 0.48);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -2px 6px rgba(0, 0, 0, 0.55),
+      0 12px 26px -16px rgba(0, 0, 0, 0.95),
+      0 0 26px -12px rgba(255, 47, 69, 0.9);
+  }
+
+  .ko-dg-card--follow .ko-dg-style-trigger:hover::after {
+    transform: translateX(130%);
+  }
+
+  .ko-dg-card--follow .ko-dg-style-trigger:hover .ko-dg-style-trigger__chevron {
+    transform: translateY(2px);
+    color: #fff;
+  }
+
+  .ko-dg-card--follow .ko-dg-copy:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.45),
+      0 14px 26px -10px rgba(255, 47, 69, 1),
+      0 0 34px -10px rgba(255, 47, 69, 1);
+  }
+
+  .ko-dg-card--follow .ko-dg-copy:hover::after {
+    transform: translateX(130%);
+  }
+
+  .ko-dg-card--follow .ko-dg-copy.is-copied:hover {
+    filter: none;
+  }
+}
+
+/* ---------- style picker modal (follow only) ---------- */
+#followGoalStylePickerModal {
+  background:
+    radial-gradient(80% 60% at 50% 0%, rgba(255, 47, 69, 0.18), transparent 62%),
+    rgba(0, 0, 0, 0.86);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+#followGoalStylePickerModal .ko-dg-style-modal__content {
+  position: relative;
+  max-width: 760px;
+  width: 94%;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background:
+    radial-gradient(120% 100% at 50% -20%, rgba(255, 47, 69, 0.2), transparent 60%),
+    linear-gradient(165deg, rgba(32, 9, 14, 0.98) 0%, rgba(9, 3, 5, 0.99) 100%);
+  box-shadow:
+    0 44px 96px -34px rgba(0, 0, 0, 1),
+    0 0 0 1px rgba(255, 47, 69, 0.16),
+    0 0 64px -22px rgba(255, 47, 69, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+#followGoalStylePickerModal .ko-dg-style-modal__content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 47, 69, 0.9), rgba(255, 255, 255, 0.7), rgba(255, 47, 69, 0.9), transparent);
+  box-shadow: 0 0 18px rgba(255, 47, 69, 0.8);
+  pointer-events: none;
+}
+
+#followGoalStylePickerModal .modal-header {
+  padding: 16px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent);
+}
+
+#followGoalStylePickerModal .ko-dg-style-modal__title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  background: linear-gradient(180deg, #ffffff 0%, #eef1f6 40%, #a9b0ba 66%, #f7f9fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85));
+}
+
+#followGoalStylePickerModal .modal-close {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.03) 46%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(180deg, #2b0a10, #160407);
+  color: #e9edf4;
+  font-size: 1.45rem;
+  line-height: 1;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.6),
+    0 6px 14px -8px rgba(0, 0, 0, 0.95);
+  transition: transform 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+#followGoalStylePickerModal .modal-close:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+#followGoalStylePickerModal .modal-body {
+  padding: 10px 16px 18px;
+}
+
+#followGoalStylePickerModal .ko-dg-style-grid {
+  gap: 16px;
+  padding: 10px 2px;
+}
+
+#followGoalStylePickerModal .ko-dg-style-card {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 50%, rgba(0, 0, 0, 0.35) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 28px -20px rgba(0, 0, 0, 0.98);
+  transform: translateY(0);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  overflow: hidden;
+}
+
+#followGoalStylePickerModal .ko-dg-style-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 34%, rgba(255, 255, 255, 0.12) 48%, transparent 62%);
+  transform: translateX(-130%);
+  transition: transform 0.6s ease;
+}
+
+#followGoalStylePickerModal .ko-dg-style-card.is-active {
+  border-color: rgba(255, 47, 69, 0.85);
+  background:
+    radial-gradient(110% 90% at 50% 0%, rgba(255, 47, 69, 0.2), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.34));
+  box-shadow:
+    0 0 0 1px rgba(255, 47, 69, 0.55),
+    0 0 32px -8px rgba(255, 47, 69, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 18px 32px -20px rgba(0, 0, 0, 0.98);
+}
+
+#followGoalStylePickerModal .ko-dg-style-card__radio {
+  top: 10px;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  background: radial-gradient(circle at 35% 30%, #2c0a11, #0a0203);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+#followGoalStylePickerModal .ko-dg-style-card.is-active .ko-dg-style-card__radio {
+  border-color: rgba(255, 47, 69, 0.95);
+  box-shadow:
+    0 0 12px rgba(255, 47, 69, 0.9),
+    inset 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+#followGoalStylePickerModal .ko-dg-style-card.is-active .ko-dg-style-card__radio::after {
+  inset: 4px;
+  background: radial-gradient(circle at 35% 30%, #ff9aa5, #ff2f45 58%, #b30c1d 100%);
+  box-shadow: 0 0 10px rgba(255, 47, 69, 0.95);
+}
+
+#followGoalStylePickerModal .ko-dg-style-card__preview {
+  border-radius: 12px 12px 0 0;
+  background: #000;
+  box-shadow: inset 0 0 34px rgba(0, 0, 0, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+}
+
+#followGoalStylePickerModal .ko-dg-style-card__label {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.22));
+  color: #c7cdd6;
+  font-weight: 700;
+}
+
+#followGoalStylePickerModal .ko-dg-style-card.is-active .ko-dg-style-card__label {
+  color: #fff;
+  text-shadow: 0 0 12px rgba(255, 47, 69, 0.6);
+}
+
+/* check mark on the selected design (language neutral) */
+#followGoalStylePickerModal .ko-dg-style-card.is-active .ko-dg-style-card__label::before {
+  content: '\2713';
+  display: inline-block;
+  margin-inline-end: 6px;
+  color: #ff2f45;
+  font-weight: 900;
+  text-shadow: 0 0 10px rgba(255, 47, 69, 0.9);
+}
+
+#followGoalStylePickerModal .ko-dg-style-modal__current {
+  border-color: rgba(255, 47, 69, 0.45);
+  background:
+    radial-gradient(120% 120% at 0% 0%, rgba(255, 47, 69, 0.24), rgba(0, 0, 0, 0.55));
+  box-shadow:
+    0 0 18px -6px rgba(255, 47, 69, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+#followGoalStylePickerModal .ko-dg-style-modal__current svg {
+  color: #ff2f45;
+  filter: drop-shadow(0 0 6px rgba(255, 47, 69, 0.9));
+}
+
+#followGoalStylePickerModal.active .ko-dg-style-card {
+  animation: koFgCardIn 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+#followGoalStylePickerModal.active .ko-dg-style-card:nth-child(1) { animation-delay: 0.02s; }
+#followGoalStylePickerModal.active .ko-dg-style-card:nth-child(2) { animation-delay: 0.05s; }
+#followGoalStylePickerModal.active .ko-dg-style-card:nth-child(3) { animation-delay: 0.08s; }
+#followGoalStylePickerModal.active .ko-dg-style-card:nth-child(4) { animation-delay: 0.11s; }
+#followGoalStylePickerModal.active .ko-dg-style-card:nth-child(5) { animation-delay: 0.14s; }
+#followGoalStylePickerModal.active .ko-dg-style-card:nth-child(6) { animation-delay: 0.17s; }
+#followGoalStylePickerModal.active .ko-dg-style-card:nth-child(7) { animation-delay: 0.2s; }
+#followGoalStylePickerModal.active .ko-dg-style-card:nth-child(8) { animation-delay: 0.23s; }
+#followGoalStylePickerModal.active .ko-dg-style-card:nth-child(9) { animation-delay: 0.26s; }
+#followGoalStylePickerModal.active .ko-dg-style-card:nth-child(10) { animation-delay: 0.29s; }
+
+@media (hover: hover) and (pointer: fine) {
+  #followGoalStylePickerModal .ko-dg-style-card:hover {
+    transform: translateY(-4px) scale(1.012);
+    border-color: rgba(255, 47, 69, 0.55);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 22px 34px -20px rgba(0, 0, 0, 1),
+      0 0 26px -10px rgba(255, 47, 69, 0.75);
+  }
+
+  #followGoalStylePickerModal .ko-dg-style-card:hover::after {
+    transform: translateX(130%);
+  }
+
+  #followGoalStylePickerModal .modal-close:hover {
+    color: #fff;
+    border-color: rgba(255, 47, 69, 0.6);
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.4),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.6),
+      0 8px 18px -8px rgba(0, 0, 0, 0.95),
+      0 0 22px -8px rgba(255, 47, 69, 0.9);
+  }
+}
+
+/* ---------- follow goal settings modal (same 3D language) ---------- */
+#followGoalSettingsOverlay {
+  background:
+    radial-gradient(80% 60% at 50% 0%, rgba(255, 47, 69, 0.16), transparent 62%),
+    rgba(0, 0, 0, 0.84);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+#followGoalSettingsModal .modal-content {
+  position: relative;
+  width: 94%;
+  max-width: 560px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background:
+    radial-gradient(120% 100% at 50% -20%, rgba(255, 47, 69, 0.18), transparent 60%),
+    linear-gradient(165deg, rgba(32, 9, 14, 0.98) 0%, rgba(9, 3, 5, 0.99) 100%);
+  box-shadow:
+    0 44px 96px -34px rgba(0, 0, 0, 1),
+    0 0 0 1px rgba(255, 47, 69, 0.14),
+    0 0 64px -24px rgba(255, 47, 69, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+#followGoalSettingsModal .modal-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 47, 69, 0.85), rgba(255, 255, 255, 0.6), rgba(255, 47, 69, 0.85), transparent);
+  box-shadow: 0 0 16px rgba(255, 47, 69, 0.75);
+  pointer-events: none;
+}
+
+#followGoalSettingsModal .modal-header {
+  padding: 16px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent);
+}
+
+#followGoalSettingsModal .modal-header h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  background: linear-gradient(180deg, #ffffff 0%, #eef1f6 40%, #a9b0ba 66%, #f7f9fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85));
+}
+
+#followGoalSettingsModal .modal-close {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.03) 46%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(180deg, #2b0a10, #160407);
+  color: #e9edf4;
+  font-size: 1.35rem;
+  line-height: 1;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.6),
+    0 6px 14px -8px rgba(0, 0, 0, 0.95);
+  transition: transform 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+#followGoalSettingsModal .modal-close:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+#followGoalSettingsModal .modal-body {
+  padding: 16px 20px;
+}
+
+#followGoalSettingsModal .settings-label {
+  color: #ffd9dd;
+  font-weight: 700;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.7);
+}
+
+#followGoalSettingsModal .settings-label i {
+  color: var(--fg-neon, #ff2f45);
+  filter: drop-shadow(0 0 6px rgba(255, 47, 69, 0.5));
+}
+
+#followGoalSettingsModal .input-field:not([type="color"]) {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.42) 100%);
+  color: #e9edf4;
+  box-shadow:
+    inset 0 2px 9px rgba(0, 0, 0, 0.85),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+#followGoalSettingsModal .input-field:not([type="color"]):focus {
+  border-color: rgba(255, 47, 69, 0.6);
+  box-shadow:
+    inset 0 2px 9px rgba(0, 0, 0, 0.85),
+    0 0 0 3px rgba(255, 47, 69, 0.16),
+    0 0 24px -6px rgba(255, 47, 69, 0.85);
+  outline: none;
+}
+
+#followGoalSettingsModal .modal-footer {
+  gap: 10px;
+  padding: 14px 20px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.32));
+}
+
+#followGoalSettingsModal .btn-secondary,
+#followGoalSettingsModal .btn-primary {
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-weight: 700;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
+}
+
+#followGoalSettingsModal .btn-secondary {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.03) 46%, rgba(0, 0, 0, 0.28) 100%),
+    linear-gradient(180deg, #2b0a10 0%, #160407 100%);
+  color: #e9edf4;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.6),
+    0 6px 14px -8px rgba(0, 0, 0, 0.95);
+}
+
+#followGoalSettingsModal .btn-primary {
+  border: 1px solid rgba(255, 128, 140, 0.55);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.06) 44%, rgba(0, 0, 0, 0.14) 100%),
+    linear-gradient(180deg, #ff3a4f 0%, #c40f24 58%, #8d0918 100%);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.45),
+    0 10px 20px -10px rgba(255, 47, 69, 0.95);
+}
+
+#followGoalSettingsModal .btn-secondary:active,
+#followGoalSettingsModal .btn-primary:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #followGoalSettingsModal .modal-close:hover {
+    color: #fff;
+    border-color: rgba(255, 47, 69, 0.6);
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.4),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.6),
+      0 8px 18px -8px rgba(0, 0, 0, 0.95),
+      0 0 22px -8px rgba(255, 47, 69, 0.9);
+  }
+
+  #followGoalSettingsModal .btn-secondary:hover {
+    border-color: rgba(255, 47, 69, 0.45);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  #followGoalSettingsModal .btn-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.45),
+      0 14px 26px -10px rgba(255, 47, 69, 1),
+      0 0 30px -10px rgba(255, 47, 69, 1);
+  }
+}
+
+@media (max-width: 640px) {
+  #followGoalSettingsModal .modal-header {
+    padding: 14px 16px;
+  }
+
+  #followGoalSettingsModal .modal-body {
+    padding: 14px 14px;
+  }
+
+  #followGoalSettingsModal .modal-footer {
+    padding: 12px 14px 16px;
+  }
+
+  #followGoalSettingsModal .btn-secondary,
+  #followGoalSettingsModal .btn-primary {
+    flex: 1 1 auto;
+    padding: 0 12px;
+  }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 640px) {
+  .ko-dg-card--follow .ko-dg-header {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .ko-dg-card--follow .ko-dg-title-area {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .ko-dg-card--follow .ko-dg-title-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
+
+  .ko-dg-card--follow .ko-dg-title-text {
+    font-size: 0.94rem;
+  }
+
+  .ko-dg-card--follow .ko-dg-actions {
+    flex: 0 0 auto;
+  }
+
+  .ko-dg-card--follow .ko-dg-action-btn.with-label {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+
+  .ko-dg-card--follow .ko-dg-style-bar,
+  .ko-dg-card--follow .ko-dg-url-bar {
+    padding: 10px 14px;
+  }
+
+  .ko-dg-card--follow .ko-dg-style-trigger {
+    flex-wrap: nowrap;
+    gap: 7px;
+    padding: 9px 10px;
+  }
+
+  /* keep only the icon + current design pill on narrow screens */
+  .ko-dg-card--follow .ko-dg-style-trigger > span:not(.ko-dg-style-trigger__current) {
+    display: none;
+  }
+
+  .ko-dg-card--follow .ko-dg-style-trigger__current {
+    margin-inline-start: auto;
+    max-width: 100%;
+    padding: 4px 8px;
+    font-size: 0.72rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ko-dg-card--follow .ko-dg-copy {
+    width: 38px;
+    padding: 0;
+  }
+
+  .ko-dg-card--follow .ko-dg-copy > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ko-dg-card--follow .ko-dg-gauge {
+    margin: 10px 14px 0;
+    padding: 11px 11px 13px;
+  }
+
+  .ko-dg-card--follow .ko-dg-gauge__top {
+    gap: 8px;
+  }
+
+  .ko-dg-card--follow .ko-dg-gauge__label {
+    width: 19px;
+    height: 19px;
+    border-radius: 6px;
+  }
+
+  .ko-dg-card--follow .ko-dg-gauge__value {
+    font-size: 1.06rem;
+  }
+
+  .ko-dg-card--follow .ko-dg-gauge__percent {
+    width: 48px;
+    height: 48px;
+  }
+
+  .ko-dg-card--follow .ko-dg-gauge__percent-num {
+    font-size: 0.84rem;
+  }
+
+  .ko-dg-card--follow .ko-dg-gauge__percent-sign {
+    font-size: 0.58rem;
+  }
+
+  .ko-dg-card--follow .ko-dg-gauge__track {
+    margin-top: 10px;
+    height: 16px;
+  }
+
+  .ko-dg-card--follow .ko-dg-preview {
+    padding: 12px 14px 18px;
+  }
+
+  .ko-dg-card--follow .ko-dg-preview-frame {
+    border-radius: 14px;
+  }
+
+  .ko-dg-card--follow .ko-dg-preview iframe {
+    min-height: 210px;
+    border-radius: 13px;
+  }
+
+  #followGoalStylePickerModal .ko-dg-style-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #followGoalStylePickerModal .ko-dg-style-card__preview {
+    height: 132px;
+  }
+
+  #followGoalStylePickerModal .modal-header {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  #followGoalStylePickerModal .ko-dg-style-modal__current {
+    margin-inline-end: 8px;
+    padding: 4px 9px;
+    font-size: 0.7rem;
+  }
+}
+
+/* ---------- motion / keyframes ---------- */
+@keyframes koFgTopSweep {
+  0% { background-position: 220% 0; }
+  100% { background-position: -120% 0; }
+}
+
+@keyframes koFgScan {
+  0%, 100% { transform: translateY(-120%); opacity: 0; }
+  45% { opacity: 0.85; }
+  75% { transform: translateY(240%); opacity: 0; }
+}
+
+@keyframes koFgFillSheen {
+  0% { transform: translateX(-120%); }
+  55%, 100% { transform: translateX(120%); }
+}
+
+@keyframes koFgBorderSlide {
+  0% { transform: translateX(0); opacity: 0; }
+  12% { opacity: 0.9; }
+  88% { opacity: 0.9; }
+  100% { transform: translateX(420%); opacity: 0; }
+}
+
+@keyframes koFgRingPulse {
+  0% { opacity: 0.9; transform: scale(0.92); }
+  100% { opacity: 0; transform: scale(1.45); }
+}
+
+@keyframes koFgFillPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.28); }
+}
+
+@keyframes koFgCompleteGlow {
+  0%, 100% { border-color: rgba(255, 47, 69, 0.45); }
+  50% { border-color: rgba(255, 47, 69, 0.9); }
+}
+
+@keyframes koFgBurst {
+  0% { opacity: 0.85; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+
+@keyframes koFgCheckPop {
+  0% { transform: scale(0.4); opacity: 0; }
+  70% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes koFgCardIn {
+  0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ko-dg-card--follow::before,
+  .ko-dg-card--follow .ko-dg-gauge,
+  .ko-dg-card--follow .ko-dg-gauge::after,
+  .ko-dg-card--follow .ko-dg-gauge__fill,
+  .ko-dg-card--follow .ko-dg-gauge__fill::after,
+  .ko-dg-card--follow .ko-dg-gauge__percent::after,
+  .ko-dg-card--follow .ko-dg-gauge__burst,
+  .ko-dg-card--follow .ko-dg-preview-frame::after,
+  .ko-dg-card--follow .ko-dg-copy.is-copied::before,
+  #followGoalStylePickerModal.active .ko-dg-style-card {
+    animation: none !important;
+  }
+
+  .ko-dg-card--follow *,
+  .ko-dg-card--follow *::before,
+  .ko-dg-card--follow *::after,
+  #followGoalStylePickerModal *,
+  #followGoalStylePickerModal *::before,
+  #followGoalStylePickerModal *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

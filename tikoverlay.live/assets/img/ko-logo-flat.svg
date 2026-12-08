@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">KurdOverlay</title>
+  <circle cx="128" cy="128" r="119" fill="#1b0709" stroke="#f7b84b" stroke-width="8"/>
+  <path fill="#f7b84b" d="m67 66 13-27 28 20 20-34 20 34 28-20 13 27-9 10H76z"/>
+  <path fill="#f7b84b" d="M75 81h106v10H75z"/>
+  <path fill="#fff" d="M77 106h27v50l48-50h35l-59 61 63 70h-36l-51-57v57H77z"/>
+</svg>
