@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-i18n-layout-dir="rtl">
+<head>
+  <script src="/assets/b/aa9c4c6deef9b265.js?v=20261113navy12"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="/">
+  <link rel="icon" href="/assets/img/kurd-overlay-neon.png?v=20261207" type="image/png">
+  <link rel="shortcut icon" href="/assets/img/kurd-overlay-neon.png?v=20261207" type="image/png">
+  <title data-i18n="common.pageTitle">موقع افتح لايف</title>
+  <meta name="description" content="موقع افتح لايف منصة احترافية لصناع البث على TikTok LIVE. أضف تراكبات تفاعلية، اعرض أفضل الداعمين، واستخدم بوت الدردشة عبر الويب.">
+  <meta name="keywords" content="موقع افتح لايف, موقع افتح لايف, TikTok overlay, TikTok LIVE tools, تيك اوفرلي, تيك أوفرلي, تيك اوفري">
+  <meta property="og:site_name" content="موقع افتح لايف">
+  <meta property="og:title" content="موقع افتح لايف">
+  <meta property="og:description" content="موقع افتح لايف for TikTok LIVE creators: interactive overlays, goals, chat bot, and pro stream tools.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://افتح لايف/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="موقع افتح لايف">
+  <meta name="twitter:description" content="موقع افتح لايف for TikTok LIVE creators: interactive overlays, goals, chat bot, and pro stream tools.">
+  <link rel="canonical" href="https://افتح لايف/">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "موقع افتح لايف",
+      "alternateName": ["موقع افتح لايف", "تيك اوفرلي", "تيك أوفرلي", "تيك اوفري"],
+      "url": "https://افتح لايف/"
+    }
+  </script>
+  <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/assets/vendor/splitting/splitting.css">
+  <link rel="stylesheet" href="/assets/vendor/splitting/splitting-cells.css">
+  <link rel="stylesheet" href="/assets/css/main-dashboard.v1.css?v=20261118hide1">
+  <link rel="stylesheet" href="/assets/css/donation-goal-card.css?v=20261115fg3d5">
+  <link rel="stylesheet" href="/assets/css/goals-cards-v2.css?v=20261118e">
+  <link rel="stylesheet" href="/assets/css/home-hero-2d.css?v=20261207d2">
+  <link rel="stylesheet" href="/assets/css/actions-avatar-frame.css?v=20261113navy12">
+  <link rel="stylesheet" href="/assets/css/scene-builder.css?v=20261113navy12">
+  <link rel="stylesheet" href="/assets/css/tikoverlay-color-picker.css?v=20261113navy12">
+  <link rel="stylesheet" href="/assets/css/alert-library.css?v=20261116narutobg">
+  <link rel="stylesheet" href="/assets/css/alert-library-store.css?v=20261113navy12">
+  <link rel="stylesheet" href="/assets/css/stats.css?v=20261113navy12">
+  <style>
+    /* زر تغيير اللغة - صغير بحرفين فقط (AR | EN) */
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 38px;
+      box-sizing: border-box;
+      background: linear-gradient(180deg, #642425 0%, #4a1516 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 3px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .lang-toggle .lang-btn {
+      padding: 0 10px;
+      height: 100%;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      background: transparent;
+      color: #777;
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+    .lang-toggle .lang-btn:hover {
+      color: #ddd;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .lang-toggle .lang-btn.active {
+      background: rgba(209,52,61, 0.22);
+      color: var(--primary-color-light, #f87171);
+      box-shadow: none;
+      -webkit-text-fill-color: var(--primary-color-light, #f87171);
+    }
+    .lang-toggle .lang-btn.active:hover {
+      background: rgba(209,52,61, 0.3);
+      box-shadow: none;
+    }
+    .lang-toggle .header-tools-sep {
+      display: none;
+    }
+  </style>
+  <style>
+    /* موقع افتح لايف Animation Styles */
+    :root {
+      --brand-animation-duration: .5s;
+    }
+
+    /* Animation for Header + Sidebar Brand */
+    .brand .char,
+    .sidebar-brand-name .char {
+      display: inline-block;
+      animation-name: char-transform;
+      animation-duration: calc(var(--brand-animation-duration));
+      animation-fill-mode: both;
+      animation-delay: calc(var(--brand-animation-duration) + .05s * (var(--char-total) - var(--char-index)));
+      animation-timing-function: cubic-bezier(.5, 0, .5, 1);
+    }
+
+    .brand .char:first-child,
+    .sidebar-brand-name .char:first-child {
+      animation-name: first-char-transform;
+      animation-duration: calc(var(--brand-animation-duration) * 2);
+      animation-delay: 0s;
+    }
+
+    @keyframes char-transform {
+      0% { 
+        opacity: 0; 
+        transform: translateY(50%) rotate(30deg);
+      }
+      70% { 
+        opacity: 1;
+        transform: translateY(-6%) rotate(-5deg);
+      }
+      90% { 
+        transform: translateY(1%) rotate(2deg);
+      }
+      100% { 
+        opacity: 1;
+        transform: translateY(0%) rotate(0deg);
+      }
+    }
+
+    @keyframes first-char-transform {
+      0% { 
+        opacity: 0;
+        transform: translateX(calc(.75ch * var(--char-total))) translateY(200%) rotate(180deg);
+      }
+      40% { 
+        opacity: 1;
+        transform: translateX(calc(.75ch * var(--char-total))) translateY(-10%) rotate(-20deg);
+      }
+      60% { 
+        transform: translateX(calc(.75ch * var(--char-total))) translateY(7%) rotate(10deg);
+      }
+      100% { 
+        opacity: 1;
+        transform: translateX(0) translateY(0) rotate(0deg);
+      }
+    }
+
+    @keyframes brand-mark-enter {
+      0% {
+        opacity: 0;
+        transform: translateY(50%) rotate(26deg) scale(0.88);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(-6%) rotate(-5deg) scale(1.04);
+      }
+      90% {
+        transform: translateY(1%) rotate(2deg) scale(1);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg) scale(1);
+      }
+    }
+
+    .header-brand-mark,
+    .sidebar-brand-mark {
+      animation-name: brand-mark-enter;
+      animation-duration: calc(var(--brand-animation-duration) * 1.15);
+      animation-delay: calc(var(--brand-animation-duration) * 0.42);
+      animation-fill-mode: both;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1);
+      transform-origin: 50% 55%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .header-brand-mark,
+      .sidebar-brand-mark,
+      .brand .char,
+      .sidebar-brand-name .char {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+
+
+
+
+</head>
+<body>
+  
+  <!-- Loading Screen -->
+  <div id="appLoadingScreen" class="app-loading-screen">
+    <div class="loading-content">
+      <div class="loading-logo">موقع افتح لايف</div>
+      <div class="loading-spinner">
+        <div class="spinner-ring"></div>
+        <div class="spinner-ring"></div>
+        <div class="spinner-ring"></div>
+      </div>
+      <div class="loading-text">أهلاً بيك في موقع موقع افتح لايف ❤️</div>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="header-meta-zone">
+      <div class="header-tools">
+        <button type="button" class="header-cart-btn alib-hidden" id="headerStoreBtn" data-i18n-title="header.storeAria" title="موقع افتح لايف Store" aria-label="موقع افتح لايف Store">
+          <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+          <span class="header-store-badge alib-hidden" id="headerStoreCartBadge">0</span>
+        </button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language">
+          <button type="button" id="langAr" class="lang-btn" data-lang="ar" aria-pressed="true" data-i18n-title="lang.arabic" title="العربية">AR</button>
+          <span class="header-tools-sep" aria-hidden="true"></span>
+          <button type="button" id="langEn" class="lang-btn" data-lang="en" aria-pressed="false" data-i18n-title="lang.english" title="English">EN</button>
+        </div>
+      </div>
+
+      <span class="header-divider" aria-hidden="true"></span>
+
+      <div class="room-viewers-display" id="roomViewersDisplay" style="display: flex;">
+        <div class="viewers-chip" data-i18n-title="header.viewersNow" data-tip="المشاهدون الآن">
+          <i class="fas fa-eye" aria-hidden="true"></i>
+          <span class="viewers-value" id="currentViewersValue">-</span>
+        </div>
+        <div class="viewers-chip" data-i18n-title="header.viewersTotal" data-tip="إجمالي المشاهدين">
+          <i class="fas fa-users" aria-hidden="true"></i>
+          <span class="viewers-value" id="totalUserValue">-</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-connect-zone">
+      <div class="header-connect-bar">
+        <div class="connection-status-indicator">
+          <span class="status-dot" id="headerStatusDot"></span>
+          <span class="status-label" id="headerStatusLabel">غير متصل</span>
+        </div>
+        <div class="header-tiktok-field">
+          <i class="fab fa-tiktok" aria-hidden="true"></i>
+          <input type="text" id="tiktokInput" class="input-tiktok" autocapitalize="none" spellcheck="false" data-i18n-placeholder="header.tiktokPlaceholder" placeholder="اسم حساب TikTok" />
+        </div>
+        <button class="btn-connect" id="connectBtn" data-i18n="header.connect">اتصال</button>
+      </div>
+    </div>
+
+    <div class="header-profile-zone">
+      <div class="room-info-display" id="roomInfoDisplay" style="display: none;">
+        <div class="room-details">
+          <div class="room-nickname" id="roomNickname">-</div>
+          <div class="room-title" id="roomTitle">-</div>
+        </div>
+        <img class="room-avatar" id="roomAvatar" src="" alt="Avatar" />
+      </div>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand" data-i18n-title="header.animationHint" title="اضغط لإعادة الأنيميشن">
+        <img class="sidebar-brand-mark" src="assets/img/kurd-overlay-neon.png?v=20261207" alt="" width="40" height="40" decoding="async" />
+        <span class="sidebar-brand-name" data-splitting>موقع افتح لايف</span>
+      </div>
+      <div class="nav-menu-wrap">
+      <nav class="nav-menu">
+        <div class="nav-menu-track">
+        <button class="nav-btn active" id="accountBtn">
+          <span class="nav-icon"><i class="fas fa-user-circle"></i></span>
+          <span class="nav-text" data-i18n="sidebar.account">التسجيل</span>
+          <span class="nav-indicator"></span>
+        </button>
+        <button class="nav-btn alib-hidden" id="alertStoreBtn" type="button">
+          <span class="nav-icon"><i class="fas fa-store"></i></span>
+          <span class="nav-text" data-i18n="sidebar.store">متجر الأليرتات</span>
+          <span class="nav-indicator"></span>
+        </button>
+        <button class="nav-btn" id="overlaysBtn">
+          <span class="nav-icon"><i class="fas fa-layer-group"></i></span>
+          <span class="nav-text" data-i18n="sidebar.overlays">Overlays</span>
+          <span class="nav-indicator"></span>
+        </button>
+        <button class="nav-btn" id="latestEventsBtn">
+          <span class="nav-icon"><i class="fas fa-clock-rotate-left"></i></span>
+          <span class="nav-text" data-i18n="sidebar.latestEvents">آخر الأحداث</span>
+          <span class="nav-indicator"></span>
+        </button>
+        <button class="nav-btn" id="topLikesBtn">
+          <span class="nav-icon"><i class="fas fa-fire"></i></span>
+          <span class="nav-text" data-i18n="sidebar.top">Top</span>
+          <span class="nav-indicator"></span>
+        </button>
+        <button class="nav-btn" id="goalsBtn">
+          <span class="nav-icon"><i class="fas fa-bullseye"></i></span>
+          <span class="nav-text" data-i18n="sidebar.goals">الأهداف</span>
+          <span class="nav-indicator"></span>
+        </button>
+        <button class="nav-btn" id="actionsBtn">
+          <span class="nav-icon"><i class="fas fa-bolt"></i></span>
+          <span class="nav-text" data-i18n="sidebar.actions">الإجراءات</span>
+          <span class="nav-indicator"></span>
+        </button>
+        <button class="nav-btn" id="chatBtn">
+          <span class="nav-icon"><i class="fas fa-comments"></i></span>
+          <span class="nav-text" data-i18n="sidebar.comments">التعليقات</span>
+          <span class="nav-indicator"></span>
+        </button>
+        <button class="nav-btn" id="socialMediaBtn">
+          <span class="nav-icon"><i class="fas fa-share-nodes"></i></span>
+          <span class="nav-text" data-i18n="sidebar.socialMedia">السوشيال ميديا</span>
+          <span class="nav-indicator"></span>
+        </button>
+        <button class="nav-btn" id="challengesBtn">
+          <span class="nav-icon"><i class="fas fa-gamepad"></i></span>
+          <span class="nav-text" data-i18n="sidebar.challenges">تحديات</span>
+          <span class="nav-indicator"></span>
+        </button>
+        <button class="nav-btn" id="linkScenesBtn" type="button">
+          <span class="nav-icon"><i class="fas fa-object-group"></i></span>
+          <span class="nav-text" data-i18n="sidebar.linkScenes">تجميع الروابط</span>
+          <span class="nav-indicator"></span>
+        </button>
+        </div>
+      </nav>
+      <div class="nav-scroll-hint" id="navScrollHint" aria-hidden="true">
+        <span class="nav-scroll-chevron"></span>
+        <span class="nav-scroll-chevron"></span>
+      </div>
+      </div>
+      
+      <div class="sidebar-footer">
+        <div class="footer-blur"></div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Account View -->
+      <div id="accountView" class="view account-view">
+        <!-- Hero: ترحيب ثلاثي الأبعاد باسم الموقع وشعاره -->
+        <section class="ko-hero2d" aria-label="مرحبًا بك في موقع افتح لايف">
+          <div class="ko3-bg" aria-hidden="true">
+            <i class="ko3-rays"></i>
+            <i class="ko3-glow"></i>
+            <i class="ko3-flash"></i>
+          </div>
+
+          <div class="ko3-copy">
+            <span class="ko3-live"><i aria-hidden="true"></i><span data-ko3="badge">مرحبًا بك</span></span>
+            <span class="ko3-eyebrow" data-ko3="eyebrow">منصة صنّاع البث</span>
+            <h1 class="ko3-name"><span>موقع افتح لايف</span></h1>
+            <p class="ko3-tag" data-ko3="tag">كل أدوات بثّك في مكان واحد</p>
+            <div class="ko3-acts">
+              <button type="button" class="ko3-btn ko3-btn--p" data-go="overlays" data-ko3="b1">افتح التركيبات</button>
+              <button type="button" class="ko3-btn" data-go="actions" data-ko3="b2">الإجراءات</button>
+            </div>
+          </div>
+
+          <div class="ko3-stage" aria-hidden="true">
+            <img class="ko3-k" src="/assets/img/kurd-overlay-neon.png?v=20261207" alt="" width="212" height="212" decoding="async" draggable="false">
+          </div>
+
+          <ul class="ko3-chips">
+            <li class="ko3-chip"><b data-ko3="c1b">+50</b><span data-ko3="c1s">تركيبة جاهزة</span></li>
+            <li class="ko3-chip"><b data-ko3="c2b">مباشر</b><span data-ko3="c2s">بيانات لحظية</span></li>
+            <li class="ko3-chip"><b data-ko3="c3b">OBS</b><span data-ko3="c3s">تشغيل بنقرة</span></li>
+          </ul>
+        </section>
+
+        <!-- Primary: login OR account summary -->
+        <section class="account-primary" aria-label="Account access">
+          <!-- Login Form (shown immediately, hidden when authenticated) -->
+          <div id="loginForm" class="card account-auth-card" style="display:none">
+            <div class="login-form-header">
+              <h2 data-i18n="login.title">تسجيل الدخول</h2>
+              <button id="backToMethodBtn" class="login-back-btn" type="button" style="display: none;">
+                <span data-i18n="login.back">رجوع</span>
+                <i class="fas fa-arrow-left" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="login-auth-stage">
+              <!-- Step 1: Choose login method -->
+              <div id="authMethodStep" class="auth-step">
+                <button id="emailLoginBtn" class="btn-secondary auth-email-btn" type="button">
+                  <i class="fas fa-envelope auth-method-btn-icon" aria-hidden="true"></i>
+                  <span data-i18n="login.emailOption">البريد الإلكتروني</span>
+                </button>
+
+                <button id="googleLoginBtn" class="google-btn" type="button">
+                  <span class="google-btn__icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:v="https://vecta.io/nano" viewBox="0 0 186.69 190.5" width="20" height="20">
+                      <g transform="translate(1184.583 765.171)">
+                        <path d="M-1089.333-687.239v36.888h51.262c-2.251 11.863-9.006 21.908-19.137 28.662l30.913 23.986c18.011-16.625 28.402-41.044 28.402-70.052 0-6.754-.606-13.249-1.732-19.483z" fill="#4285f4"/>
+                        <path d="M-1142.714-651.791l-6.972 5.337-24.679 19.223h0c15.673 31.086 47.796 52.561 85.03 52.561 25.717 0 47.278-8.486 63.038-23.033l-30.913-23.986c-8.486 5.715-19.31 9.179-32.125 9.179-24.765 0-45.806-16.712-53.34-39.226z" fill="#34a853"/>
+                        <path d="M-1174.365-712.61c-6.494 12.815-10.217 27.276-10.217 42.689s3.723 29.874 10.217 42.689c0 .086 31.693-24.592 31.693-24.592-1.905-5.715-3.031-11.776-3.031-18.098s1.126-12.383 3.031-18.098z" fill="#fbbc05"/>
+                        <path d="M-1089.333-727.244c14.028 0 26.497 4.849 36.455 14.201l27.276-27.276c-16.539-15.413-38.013-24.852-63.731-24.852-37.234 0-69.359 21.388-85.032 52.561l31.692 24.592c7.533-22.514 28.575-39.226 53.34-39.226z" fill="#ea4335"/>
+                      </g>
+                    </svg>
+                  </span>
+                  <span class="google-btn__text" data-i18n="login.googleSignIn">المتابعة عبر Google</span>
+                </button>
+                <p class="auth-message" id="emailMessage"></p>
+              </div>
+
+              <!-- Step 2: Email + OTP -->
+              <div id="emailStep" class="auth-step auth-step-hidden">
+                <input type="email" id="emailInput" class="input-field" data-i18n-placeholder="login.emailPlaceholder" placeholder="البريد الإلكتروني" />
+                <button id="sendCodeBtn" class="btn-primary auth-send-code-btn" disabled>
+                  <span class="auth-send-code-btn__text" data-i18n="login.sendCodeLoading">جاري التحميل...</span>
+                  <i class="fas fa-paper-plane auth-send-code-btn__icon" aria-hidden="true"></i>
+                </button>
+                <p class="auth-message" id="emailStepMessage"></p>
+              </div>
+
+              <div id="verifyStep" class="auth-step auth-step-hidden">
+                <p class="otp-target-label">
+                  <span data-i18n="login.codeSentTo">تم إرسال الكود إلى</span>
+                  <span class="otp-target-email" id="otpTargetEmail"></span>
+                </p>
+                <div class="otp-grid" id="otpGrid">
+                  <input class="otp-input" type="text" inputmode="numeric" maxlength="1" />
+                  <input class="otp-input" type="text" inputmode="numeric" maxlength="1" />
+                  <input class="otp-input" type="text" inputmode="numeric" maxlength="1" />
+                  <input class="otp-input" type="text" inputmode="numeric" maxlength="1" />
+                  <input class="otp-input" type="text" inputmode="numeric" maxlength="1" />
+                  <input class="otp-input" type="text" inputmode="numeric" maxlength="1" />
+                </div>
+                <div class="otp-resend-row">
+                  <span class="otp-countdown" id="resendTimerText">60s</span>
+                  <button id="resendCodeBtn" class="otp-resend-btn" type="button" disabled data-i18n="login.resendCode">إعادة إرسال الرمز</button>
+                </div>
+                <button id="verifyBtn" class="btn-primary auth-send-code-btn" type="button" data-i18n="login.verify">تحقق</button>
+                <p class="auth-message" id="verifyMessage"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Account + plan — calm two-card layout -->
+          <div id="accountCardsContainer" class="account-cards-container account-summary account-summary--calm" style="display: none;">
+            <div class="account-summary__grid">
+              <section id="accountInfo" class="account-calm-card" aria-labelledby="accountCalmTitle">
+                <h3 id="accountCalmTitle" class="account-calm-card__title" data-i18n="account.accountShort">الحساب</h3>
+                <div class="account-calm-card__profile">
+                  <div class="account-calm-card__avatar" aria-hidden="true">
+                    <i class="fas fa-user"></i>
+                  </div>
+                  <div class="account-calm-card__identity">
+                    <span class="account-calm-card__name" id="accountDisplayName">-</span>
+                    <span class="account-calm-card__email" id="userEmail">-</span>
+                  </div>
+                </div>
+                <button type="button" class="account-calm-card__btn account-calm-card__btn--ghost" id="logoutBtn" style="display: none;" data-i18n="account.logout">
+                  تسجيل الخروج
+                </button>
+              </section>
+
+              <section id="activeSubscriptionInfo" class="account-calm-card account-calm-card--plan" style="display: none;" aria-labelledby="planCalmTitle">
+                <h3 id="planCalmTitle" class="account-calm-card__title" data-i18n="account.planShort">الخطة</h3>
+                <div class="account-calm-card__plan-row">
+                  <div class="account-calm-card__plan-main">
+                    <span class="account-calm-card__eyebrow" data-i18n="account.currentPlan">باقتك الحالية</span>
+                    <span class="account-calm-card__plan-name" id="subscriptionPlan">-</span>
+                    <p class="account-calm-card__plan-status" id="subscriptionStatusBadge">
+                      <span id="subscriptionStatusText" data-i18n="account.subscriptionActive">اشتراك نشط - جميع المميزات متاحة</span>
+                    </p>
+                    <div class="account-calm-card__dates">
+                      <div class="account-calm-card__date">
+                        <span class="account-calm-card__date-label" data-i18n="account.startDate">تاريخ البداية</span>
+                        <span class="account-calm-card__date-value" id="subscriptionStartDate" dir="ltr">-</span>
+                      </div>
+                      <div class="account-calm-card__date">
+                        <span class="account-calm-card__date-label" data-i18n="account.endDate">تاريخ الانتهاء</span>
+                        <span class="account-calm-card__date-value" id="subscriptionEndDate" dir="ltr">-</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="account-calm-card__plan-side">
+                    <span class="account-calm-card__badge" id="subscriptionPlanBadge">—</span>
+                    <div class="account-calm-card__remaining" id="subscriptionRemaining" aria-live="polite">
+                      <span class="account-calm-card__date-label" data-i18n="account.remaining">متبقي</span>
+                      <span class="account-calm-card__remaining-value" id="subscriptionRemainingValue" dir="ltr">—</span>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="account-calm-card__btn account-calm-card__btn--ghost subscription-manage-btn" id="manageSubscriptionBtn" style="display: none;" data-i18n="account.manageSubscription">
+                  إدارة الاشتراك
+                </button>
+              </section>
+            </div>
+          </div>
+
+          <!--
+            Connection Mode — Desktop App Only.
+            Placed with account summary so settings stay together.
+            Hidden in browser; setupConnectionModeUI() reveals it when desktop.
+          -->
+          <div id="connectionModeCard" class="connection-mode-card connection-mode-card--compact" style="display: none;">
+            <div class="connection-mode-card__head">
+              <span class="connection-mode-card__title" data-i18n="connectionMode.title">وضع الاتصال</span>
+              <span class="connection-mode-card__desc" data-i18n="connectionMode.desc">اختر طريقة استقبال أحداث البث المباشر.</span>
+            </div>
+            <div class="connection-mode-options">
+              <label class="connection-mode-option" data-mode="cloud">
+                <input type="radio" name="connectionMode" id="connectionModeCloud" value="cloud" checked />
+                <span class="connection-mode-pill">
+                  <i class="fas fa-cloud" aria-hidden="true"></i>
+                  <span data-i18n="connectionMode.cloud">سحابي (افتراضي)</span>
+                </span>
+              </label>
+              <label class="connection-mode-option" data-mode="local">
+                <input type="radio" name="connectionMode" id="connectionModeLocal" value="local" />
+                <span class="connection-mode-pill">
+                  <i class="fas fa-desktop" aria-hidden="true"></i>
+                  <span data-i18n="connectionMode.local">محلي</span>
+                </span>
+              </label>
+            </div>
+            <span class="connection-mode-locked-hint" id="connectionModeLockedHint" style="display: none;" data-i18n="connectionMode.lockedHint">
+              لا يمكن تغيير وضع الاتصال أثناء الاتصال الحالي. الرجاء قطع الاتصال أولاً.
+            </span>
+          </div>
+        </section>
+
+        <!-- Plans -->
+        <section class="account-plans-section" aria-label="Subscription plans">
+        <!-- Subscription Panel (visible for everyone) -->
+        <div id="subscriptionPanel" class="subscription-panel animate-fade-in-up">  
+          
+          <div class="subscription-header">
+            <h2 data-i18n="account.choosePlan"> اختر خطة الاشتراك</h2>
+            <p class="subscription-subtitle" data-i18n="account.getAllFeatures">احصل على جميع المميزات المتقدمة</p>
+          </div>
+
+          <div class="subscription-plans">
+            <!-- Quarterly Plan -->
+            <div class="plan-card">
+              <div class="plan-badge" data-i18n="account.quarterlyPlan">الخطة الربع سنوية</div>
+              <div class="plan-header">
+                <h3 class="plan-name" data-i18n="account.quarterlyPlan">الخطة الربع سنوية</h3>
+                <div class="plan-price">
+                  <span class="price-currency">$</span>
+                  <span class="price-amount">39.99</span>
+                  <span class="price-period" data-i18n="account.per3Months">/ 3 أشهر</span>
+                </div>
+                <div class="plan-savings" data-i18n="account.saveAmount">وفّر $4.98</div>
+              </div>
+              
+              <div class="plan-features">
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span data-i18n="account.allOverlaysWidgets">جميع الـ Overlays والـ Widgets</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span data-i18n="account.botChatAdvanced">Bot Chat متقدم</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span data-i18n="account.allThemesEffects">جميع الثيمات والتأثيرات</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span data-i18n="account.premiumSupport">دعم فني مميز</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span data-i18n="account.continuousUpdates">تحديثات مستمرة</span>
+                </div>
+              </div>
+
+              <button type="button" class="btn-subscribe" data-plan="quarterly">
+                <span data-i18n="account.subscribeNow">اشترك الآن</span>
+                <i class="fas fa-arrow-left"></i>
+              </button>
+            </div>
+
+            <!-- Monthly Plan -->
+            <div class="plan-card">
+              <div class="plan-badge" data-i18n="account.monthly">شهري</div>
+              <div class="plan-header">
+                <h3 class="plan-name" data-i18n="account.monthlyPlan">الخطة الشهرية</h3>
+                <div class="plan-price">
+                  <span class="price-currency">$</span>
+                  <span class="price-amount">14.99</span>
+                  <span class="price-period" data-i18n="account.perMonth">/ شهر</span>
+                </div>
+              </div>
+              
+              <div class="plan-features">
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span data-i18n="account.allOverlaysWidgets">جميع الـ Overlays والـ Widgets</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span data-i18n="account.botChatAdvanced">Bot Chat متقدم</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span data-i18n="account.allThemesEffects">جميع الثيمات والتأثيرات</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span data-i18n="account.premiumSupport">دعم فني مميز</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span data-i18n="account.continuousUpdates">تحديثات مستمرة</span>
+                </div>
+              </div>
+
+              <button type="button" class="btn-subscribe" data-plan="monthly">
+                <span data-i18n="account.subscribeNow">اشترك الآن</span>
+                <i class="fas fa-arrow-left"></i>
+              </button>
+            </div>
+
+            <!-- Yearly Plan -->
+            <div class="plan-card plan-featured">
+              <div class="plan-badge featured" data-i18n="account.maximumSavings">أكبر توفير</div>
+              <div class="plan-header">
+                <h3 class="plan-name" data-i18n="account.yearlyPlan">الخطة السنوية</h3>
+                <div class="plan-price">
+                  <span class="price-currency">$</span>
+                  <span class="price-amount">139.99</span>
+                  <span class="price-period" data-i18n="account.perYear">/ سنة</span>
+                </div>
+                <div class="plan-savings" data-i18n="account.saveAmountYearly">وفّر $39.89 مقارنة بالدفع الشهري</div>
+              </div>
+
+              <div class="plan-features">
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span data-i18n="account.allOverlaysWidgets">جميع الـ Overlays والـ Widgets</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span data-i18n="account.botChatAdvanced">Bot Chat متقدم</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span data-i18n="account.allThemesEffects">جميع الثيمات والتأثيرات</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span data-i18n="account.premiumSupport">دعم فني مميز</span>
+                </div>
+                <div class="feature-item">
+                  <i class="fas fa-check-circle"></i>
+                  <span data-i18n="account.continuousUpdates">تحديثات مستمرة</span>
+                </div>
+              </div>
+
+              <button type="button" class="btn-subscribe" data-plan="yearly">
+                <span data-i18n="account.subscribeNow">اشترك الآن</span>
+                <i class="fas fa-arrow-left"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="subscription-footer">
+            <p>
+              <i class="fab fa-paypal" aria-hidden="true"></i>
+              <span data-i18n="account.securePayment">الدفع الآمن عبر PayPal</span>
+            </p>
+            <p>
+              <i class="fas fa-lock" aria-hidden="true"></i>
+              <span data-i18n="account.cancelAnytime">إلغاء الاشتراك في أي وقت</span>
+            </p>
+          </div>
+        </div>
+        </section>
+
+        <!-- About Service — showcase style (brand colors) -->
+        <section class="about-service about-showcase" aria-labelledby="aboutServiceTitle">
+          <div class="about-showcase__head">
+            <div class="about-showcase__brand" aria-hidden="true">
+              <span class="about-showcase__line about-showcase__line--left"></span>
+              <span class="about-showcase__diamond"></span>
+              <img class="about-showcase__logo" src="assets/img/kurd-overlay-neon.png?v=20261207" alt="" width="40" height="40">
+              <span class="about-showcase__diamond"></span>
+              <span class="about-showcase__line about-showcase__line--right"></span>
+            </div>
+            <h3 id="aboutServiceTitle" data-i18n="account.aboutServiceWhy">لماذا موقع افتح لايف؟</h3>
+            <p class="about-showcase__subtitle" data-i18n="account.aboutServiceWhyDesc">
+              كل ما تحتاجه لبث مباشر احترافي على TikTok في مكان واحد
+            </p>
+          </div>
+
+          <div class="about-content">
+            <div class="about-grid">
+              <div class="about-item">
+                <div class="about-icon" aria-hidden="true">
+                  <svg class="about-icon__hex" viewBox="0 0 80 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="40,3 75,22.5 75,65.5 40,85 5,65.5 5,22.5" stroke="currentColor" stroke-width="1.6"/>
+                  </svg>
+                  <i class="fas fa-layer-group"></i>
+                </div>
+                <div class="about-text">
+                  <h4 data-i18n="account.aboutOverlays">Overlays متقدمة</h4>
+                  <p data-i18n="account.aboutOverlaysDesc">تراكبات احترافية للبث المباشر مع تأثيرات مذهلة</p>
+                </div>
+              </div>
+
+              <div class="about-item">
+                <div class="about-icon" aria-hidden="true">
+                  <svg class="about-icon__hex" viewBox="0 0 80 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="40,3 75,22.5 75,65.5 40,85 5,65.5 5,22.5" stroke="currentColor" stroke-width="1.6"/>
+                  </svg>
+                  <i class="fas fa-palette"></i>
+                </div>
+                <div class="about-text">
+                  <h4 data-i18n="account.aboutThemes">ثيمات متنوعة</h4>
+                  <p data-i18n="account.aboutThemesDesc">تصاميم جاهزة وقابلة للتخصيص بالكامل</p>
+                </div>
+              </div>
+
+              <div class="about-item">
+                <div class="about-icon" aria-hidden="true">
+                  <svg class="about-icon__hex" viewBox="0 0 80 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="40,3 75,22.5 75,65.5 40,85 5,65.5 5,22.5" stroke="currentColor" stroke-width="1.6"/>
+                  </svg>
+                  <i class="fas fa-robot"></i>
+                </div>
+                <div class="about-text">
+                  <h4 data-i18n="account.aboutBotChat">Bot Chat ذكي</h4>
+                  <p data-i18n="account.aboutBotChatDesc">ردود تلقائية ذكية وتفاعل مع المشاهدين</p>
+                </div>
+              </div>
+
+              <div class="about-item">
+                <div class="about-icon" aria-hidden="true">
+                  <svg class="about-icon__hex" viewBox="0 0 80 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="40,3 75,22.5 75,65.5 40,85 5,65.5 5,22.5" stroke="currentColor" stroke-width="1.6"/>
+                  </svg>
+                  <i class="fas fa-bullseye"></i>
+                </div>
+                <div class="about-text">
+                  <h4 data-i18n="account.aboutGoals">أهداف تفاعلية</h4>
+                  <p data-i18n="account.aboutGoalsDesc">أهداف للمتابعات والهدايا والإعجابات</p>
+                </div>
+              </div>
+
+              <div class="about-item">
+                <div class="about-icon" aria-hidden="true">
+                  <svg class="about-icon__hex" viewBox="0 0 80 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="40,3 75,22.5 75,65.5 40,85 5,65.5 5,22.5" stroke="currentColor" stroke-width="1.6"/>
+                  </svg>
+                  <i class="fas fa-headset"></i>
+                </div>
+                <div class="about-text">
+                  <h4 data-i18n="account.aboutSupport">دعم مستمر</h4>
+                  <p data-i18n="account.aboutSupportDesc">فريق دعم فني متاح للمساعدة دائماً</p>
+                </div>
+              </div>
+
+              <div class="about-item">
+                <div class="about-icon" aria-hidden="true">
+                  <svg class="about-icon__hex" viewBox="0 0 80 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="40,3 75,22.5 75,65.5 40,85 5,65.5 5,22.5" stroke="currentColor" stroke-width="1.6"/>
+                  </svg>
+                  <i class="fas fa-bell"></i>
+                </div>
+                <div class="about-text">
+                  <h4 data-i18n="account.aboutAlerts">تنبيهات ذكية بالدولة</h4>
+                  <p data-i18n="account.aboutAlertsDesc">تخصيص إجراءات حسب دول المتفاعلين</p>
+                </div>
+              </div>
+
+              <div class="about-item">
+                <div class="about-icon" aria-hidden="true">
+                  <svg class="about-icon__hex" viewBox="0 0 80 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="40,3 75,22.5 75,65.5 40,85 5,65.5 5,22.5" stroke="currentColor" stroke-width="1.6"/>
+                  </svg>
+                  <i class="fas fa-trophy"></i>
+                </div>
+                <div class="about-text">
+                  <h4 data-i18n="account.aboutStats">تحديات قوية بين المتابعين</h4>
+                  <p data-i18n="account.aboutStatsDesc">تحديات الهدايا والتفاعل لرفع حماس الجمهور ومنافسة المتابعين</p>
+                </div>
+              </div>
+
+              <div class="about-item">
+                <div class="about-icon" aria-hidden="true">
+                  <svg class="about-icon__hex" viewBox="0 0 80 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="40,3 75,22.5 75,65.5 40,85 5,65.5 5,22.5" stroke="currentColor" stroke-width="1.6"/>
+                  </svg>
+                  <i class="fas fa-hourglass-half"></i>
+                </div>
+                <div class="about-text">
+                  <h4 data-i18n="account.aboutSubathon">سبثون تفاعلي</h4>
+                  <p data-i18n="account.aboutSubathonDesc">عداد سبثون يتأثر مباشرة بتفاعل البث مثل المتابعة واللايكات والهدايا</p>
+                </div>
+              </div>
+
+              <div class="about-item">
+                <div class="about-icon" aria-hidden="true">
+                  <svg class="about-icon__hex" viewBox="0 0 80 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="40,3 75,22.5 75,65.5 40,85 5,65.5 5,22.5" stroke="currentColor" stroke-width="1.6"/>
+                  </svg>
+                  <i class="fas fa-music"></i>
+                </div>
+                <div class="about-text">
+                  <h4 data-i18n="account.aboutMusicPlayer">مشغل موسيقى</h4>
+                  <p data-i18n="account.aboutMusicPlayerDesc">يعمل عبر أوامر بالتعليقات لطلب الأغاني وإدارة التشغيل أثناء البث المباشر</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Global App Footer (only on account view) -->
+        <footer class="app-footer">
+          <div class="app-footer-bottom">
+            <div class="app-footer-bottom-links">
+              <a href="dashboard/terms.html" class="app-footer-bottom-link">
+                <i class="fas fa-file-contract"></i>
+                <span data-i18n="footer.terms">الشروط</span>
+              </a>
+              <a href="dashboard/privacy.html" class="app-footer-bottom-link">
+                <i class="fas fa-shield-alt"></i>
+                <span data-i18n="footer.privacy">الخصوصية</span>
+              </a>
+              <a href="dashboard/refund-policy.html" class="app-footer-bottom-link">
+                <i class="fas fa-rotate-left"></i>
+                <span data-i18n="footer.refund">سياسة الاسترداد</span>
+              </a>
+            </div>
+
+            <div class="app-footer-bottom-links">
+              <div class="app-footer-lang-toggle" id="footerLangToggle" aria-label="Language switch">
+                <button type="button" id="footerLangAr" class="app-footer-lang-btn" data-lang="ar" data-i18n="footer.langAr">عربي</button>
+                <button type="button" id="footerLangEn" class="app-footer-lang-btn" data-lang="en" data-i18n="footer.langEn">English</button>
+              </div>
+              <span class="app-footer-meta" data-i18n="footer.madeForStreamers">مصمم خصيصاً لصناع البث على TikTok</span>
+            </div>
+          </div>
+        </footer>
+
+      </div>
+
+      <!-- Overlays View (Lazy Loaded) -->
+      <div id="overlaysView" class="view" style="display: none;">
+        <!-- المحتوى سيتم تحميله ديناميكياً عند الحاجة -->
+      </div>
+
+      <!-- Social Media View -->
+      <div id="socialMediaView" class="view" style="display: none;">
+        <!-- المحتوى سيتم تحميله ديناميكياً عند الحاجة -->
+      </div>
+      
+      <!-- Top Rankings / Leaderboards View -->
+      <div id="topLikesView" class="view" style="display: none;">
+        <!-- المحتوى سيتم تحميله ديناميكياً عند الحاجة -->
+      </div>
+<!-- Goals View -->
+      <div id="goalsView" class="view" style="display: none;">
+        <!-- المحتوى سيتم تحميله ديناميكياً عند الحاجة -->
+      </div>
+
+      <!-- Actions View (Lazy Loaded) -->
+      <div id="actionsView" class="view" style="display: none;">
+        <!-- المحتوى سيتم تحميله ديناميكياً عند الحاجة -->
+      </div>
+
+      <!-- Donation Alerts View (Streamlabs — isolated from TikTok actions) -->
+      <div id="donationAlertsView" class="view" style="display: none;">
+        <!-- المحتوى سيتم تحميله ديناميكياً عند الحاجة -->
+      </div>
+
+      <!-- Challenges View (Lazy Loaded) -->
+      <div id="challengesView" class="view" style="display: none;">
+        <!-- المحتوى سيتم تحميله ديناميكياً عند الحاجة -->
+      </div>
+
+      <!-- Link Scenes / Scene Builder (Lazy Loaded) -->
+      <div id="linkScenesView" class="view" style="display: none;">
+        <!-- المحتوى سيتم تحميله ديناميكياً عند الحاجة -->
+      </div>
+
+      <!-- Chat Comments View (Lazy Loaded) -->
+      <div id="chatView" class="view" style="display: none;">
+        <!-- المحتوى سيتم تحميله ديناميكياً عند الحاجة -->
+      </div>
+
+      <!-- Bot Chat View (Lazy Loaded - Desktop Only) -->
+      <div id="botChatView" class="view" style="display: none;">
+        <!-- المحتوى سيتم تحميله ديناميكياً عند الحاجة -->
+      </div>
+
+      <!-- Music Player View (Lazy Loaded - Desktop Only) -->
+      <div id="musicPlayerView" class="view" style="display: none;">
+        <!-- المحتوى سيتم تحميله ديناميكياً عند الحاجة -->
+      </div>
+
+      <!-- Alert Library Store View -->
+      <div id="alertStoreView" class="view" style="display: none;">
+        <!-- المحتوى سيتم تحميله ديناميكياً عند الحاجة -->
+      </div>
+
+            <!-- Latest Events View -->
+      <div id="latestEventsView" class="view" style="display: none;">
+        <!-- ??? ?????? ?????????? ??? ViewManager -->
+      </div>
+
+      <!-- Stream Stats View -->
+      <div id="statsView" class="view" style="display: none;">
+        <!-- المحتوى سيتم تحميله ديناميكياً عند الحاجة -->
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Modal Root Container (Portal) -->
+  <div id="modal-root"></div>
+
+  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="/assets/vendor/supabase/supabase.min.js"></script>
+  <script>
+  window.ENV_CONFIG = { supabaseUrl:window.location.origin, supabaseAnonKey:'local-mock', apiUrl:window.location.origin, API_URL:window.location.origin, edgeWsUrl:(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws', EDGE_WS_URL:(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws', WEB_URL:window.location.origin, paypalClientId:'', paypalMode:'sandbox', paypalPlanIds:{}, isAlertLibraryStoreEnabled:function(){return true}, isLinkScenesEnabled:function(){return true} };
+  </script>
+  <script>
+  (function(){
+    var UID='550e8400-e29b-41d4-a716-446655440000';
+    var u={id:UID,email:'user@tikflux.local',user_metadata:{name:'موقع افتح لايف User',avatar_url:''}};
+    var s={user:u,access_token:'mock',refresh_token:'mock',expires_at:Date.now()+86400000};
+    function fp(d){return Promise.resolve({data:d||null,error:null})}
+    function fakeSession(){return fp({session:s})}
+    function fakeUser(){return fp({user:u})}
+    function fakeQ(table){
+      var st={table:table||'mock',op:'select',payload:null,filters:[],order:[],limit:null,range:null,single:false,maybe:false,count:false};
+      function all(){try{var v=JSON.parse(localStorage.getItem('tikflux_mock_db_v1:'+st.table)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
+      function put(rows){try{localStorage.setItem('tikflux_mock_db_v1:'+st.table,JSON.stringify(rows))}catch(e){}}
+      function uid(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}return 'id_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10)}
+      function eqv(a,b){return a===b||String(a)===String(b)}
+      function match(row){
+        return st.filters.every(function(f){
+          var v=row?row[f.c]:undefined;
+          switch(f.o){
+            case 'eq':return eqv(v,f.v);
+            case 'neq':return !eqv(v,f.v);
+            case 'gt':return v>f.v;
+            case 'gte':return v>=f.v;
+            case 'lt':return v<f.v;
+            case 'lte':return v<=f.v;
+            case 'in':return Array.isArray(f.v)&&f.v.some(function(x){return eqv(v,x)});
+            case 'is':return f.v===null?v==null:v===f.v;
+            case 'like':case 'ilike':return String(v==null?'':v).toLowerCase().indexOf(String(f.v==null?'':f.v).replace(/%/g,'').toLowerCase())>=0;
+            default:return true;
+          }
+        });
+      }
+      function clone(o){var r={};for(var k in o){if(Object.prototype.hasOwnProperty.call(o,k))r[k]=o[k]}return r}
+      function run(){
+        var rows=all(),data=null;
+        if(st.op==='insert'||st.op==='upsert'){
+          var items=Array.isArray(st.payload)?st.payload:[st.payload];
+          var added=items.map(function(it){var row=clone(it||{});if(row.id==null||row.id==='')row.id=uid();if(row.created_at==null)row.created_at=new Date().toISOString();return row});
+          if(st.op==='upsert'){
+            added.forEach(function(r){
+              var i=-1;
+              for(var j=0;j<rows.length;j++){if(eqv(rows[j].id,r.id)){i=j;break}}
+              if(i>=0){rows[i]=Object.assign({},rows[i],r)}else{rows.push(r)}
+            });
+          }else{rows=rows.concat(added)}
+          put(rows);data=added;
+        }else if(st.op==='update'){
+          var upd=[];
+          rows=rows.map(function(r){if(match(r)){var m=Object.assign({},r,st.payload||{});upd.push(m);return m}return r});
+          put(rows);data=upd;
+        }else if(st.op==='delete'){
+          var del=[];
+          rows=rows.filter(function(r){if(match(r)){del.push(r);return false}return true});
+          put(rows);data=del;
+        }else{
+          data=rows.filter(match);
+          if(st.order.length){data.sort(function(a,b){for(var i=0;i<st.order.length;i++){var o=st.order[i],av=a[o.c],bv=b[o.c];if(av===bv)continue;var r=(av==null?-1:bv==null?1:(av<bv?-1:1));return o.asc?r:-r}return 0})}
+          if(st.limit!=null)data=data.slice(0,st.limit);
+          if(st.range)data=data.slice(st.range[0],st.range[1]+1);
+        }
+        var out=data,err=null;
+        if(st.single){if(!data||data.length===0){out=null;err={code:'PGRST116',message:'JSON object requested, multiple (or no) rows returned',details:'Results contain 0 rows'}}else{out=data[0]}}
+        else if(st.maybe){out=(data&&data.length)?data[0]:null}
+        var res={data:out,error:err};
+        if(st.count)res.count=Array.isArray(data)?data.length:(data?1:0);
+        return Promise.resolve(res);
+      }
+      var q={};
+      q.select=function(cols,opts){if(opts&&opts.count)st.count=true;return q};
+      q.insert=function(p){st.op='insert';st.payload=p;return q};
+      q.upsert=function(p){st.op='upsert';st.payload=p;return q};
+      q.update=function(p){st.op='update';st.payload=p||{};return q};
+      q.delete=function(){st.op='delete';return q};
+      q.eq=function(c,v){st.filters.push({o:'eq',c:c,v:v});return q};
+      q.neq=function(c,v){st.filters.push({o:'neq',c:c,v:v});return q};
+      q.gt=function(c,v){st.filters.push({o:'gt',c:c,v:v});return q};
+      q.gte=function(c,v){st.filters.push({o:'gte',c:c,v:v});return q};
+      q.lt=function(c,v){st.filters.push({o:'lt',c:c,v:v});return q};
+      q.lte=function(c,v){st.filters.push({o:'lte',c:c,v:v});return q};
+      q.in=function(c,v){st.filters.push({o:'in',c:c,v:v});return q};
+      q.is=function(c,v){st.filters.push({o:'is',c:c,v:v});return q};
+      q.like=function(c,v){st.filters.push({o:'like',c:c,v:v});return q};
+      q.ilike=function(c,v){st.filters.push({o:'ilike',c:c,v:v});return q};
+      q.contains=function(){return q};
+      q.containedBy=function(){return q};
+      q.overlaps=function(){return q};
+      q.textSearch=function(){return q};
+      q.match=function(){return q};
+      q.not=function(){return q};
+      q.or=function(){return q};
+      q.filter=function(){return q};
+      q.order=function(c,opt){st.order.push({c:c,asc:!(opt&&opt.ascending===false)});return q};
+      q.limit=function(n){st.limit=n;return q};
+      q.range=function(a,b){st.range=[a,b];return q};
+      q.single=function(){st.single=true;return q};
+      q.maybeSingle=function(){st.maybe=true;return q};
+      q.csv=function(){return q};
+      q.explain=function(){return q};
+      q.then=function(a,b){return run().then(a,b)};
+      q.catch=function(a){return run().catch(a)};
+      q.finally=function(a){return run().finally(a)};
+      return q;
+    }
+    function fakeAuth(){
+      return{
+        onAuthStateChange:function(cb){
+          setTimeout(function(){cb('INITIAL_SESSION',s)},10);
+          return{data:{subscription:{unsubscribe:function(){}}}};
+        },
+        getSession:fakeSession,
+        getUser:fakeUser,
+        signInWithOtp:function(){return fp({})},
+        verifyOtp:function(){return Promise.resolve({data:{session:s,user:u},error:null})},
+        signOut:function(){return Promise.resolve({error:null})},
+        signInWithPassword:function(){return Promise.resolve({data:{user:u,session:s},error:null})},
+        signUp:function(){return Promise.resolve({data:{user:u,session:s},error:null})},
+        signInWithOAuth:function(){return Promise.resolve({data:{url:''},error:null})},
+        exchangeCodeForSession:fakeSession,
+        setSession:function(){return Promise.resolve({error:null})},
+        refreshSession:fakeSession
+      };
+    }
+    function fakeStorage(){return{upload:function(p){return fp({path:String(p&&p.name||p||'')})},getPublicUrl:function(p){return{data:{publicUrl:String(p||'')}}},list:function(){return fp([])},remove:function(){return fp([])},download:function(){return fp(null)},createSignedUrl:function(p){return fp({signedUrl:String(p||'')})}}}
+    function makeClient(){return{auth:fakeAuth(),from:function(t){return fakeQ(t)},rpc:function(){return fp()},storage:{from:fakeStorage}}}
+    window.createSupabaseBrowserClient=function(){return makeClient()};
+    window.TIKOVERLAY_USER_ID=UID;
+    window.hasActiveSubscription=true;
+    var _origFetch=window.fetch;
+    var _nodeBase=(function(){var c=window.ENV_CONFIG||{};var w=c.EDGE_WS_URL||c.edgeWsUrl||'';if(w){return String(w).replace(/^ws/,'http').replace(/\/ws$/,'')}return 'http://localhost:8091'})();
+    function _fakeResp(o){return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve(o)},text:function(){return Promise.resolve(JSON.stringify(o))}})}
+    function _relayToNode(path,opts,fallback){
+      try{
+        return _origFetch.call(window,_nodeBase+path,{method:(opts&&opts.method)||'POST',headers:{'Content-Type':'application/json'},body:opts&&opts.body}).then(function(r){
+          if(r&&r.ok)return r;
+          return _fakeResp(fallback);
+        }).catch(function(){return _fakeResp(fallback)});
+      }catch(e){return _fakeResp(fallback)}
+    }
+    window.fetch=function(url,opts){
+      if(typeof url==='string'&&url.indexOf('/api/subscriptions/status')>=0){return Promise.resolve({ok:true,json:function(){return{hasActiveSubscription:true,subscription:{plan:'pro',status:'active'}}}})}
+      if(typeof url==='string'&&url.indexOf('/api/session')>=0){return Promise.resolve({ok:true,json:function(){return{ok:true,session:{authenticated:true,user:{id:UID,email:'user@tikflux.local'}}}}})}
+      if(typeof url==='string'&&url.indexOf('/api/internal/overlay-test-alert')>=0){return _relayToNode('/api/internal/overlay-test-alert',opts,{ok:true,success:true,queued:true,clientsNotified:0})}
+      if(typeof url==='string'&&url.indexOf('/api/internal/action-changed')>=0){var _ac={ok:true,connectedClients:1,overlaysNotified:1};return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve(_ac)},text:function(){return Promise.resolve(JSON.stringify(_ac))}})}
+      if(typeof url==='string'&&url.indexOf('/api/internal/actions-settings-changed')>=0){var _as={ok:true};return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve(_as)},text:function(){return Promise.resolve(JSON.stringify(_as))}})}
+      if(typeof url==='string'&&url.indexOf('/api/internal/action-alert-history')>=0){var _ah={ok:true,entries:[]};return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve(_ah)},text:function(){return Promise.resolve(JSON.stringify(_ah))}})}
+      if(typeof url==='string'&&url.indexOf('/api/internal/action-alert-replay')>=0){var _ar={ok:true,success:true};return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve(_ar)},text:function(){return Promise.resolve(JSON.stringify(_ar))}})}
+      if(typeof url==='string'&&url.indexOf('/api/internal/actions-overlay/clear')>=0){return _relayToNode('/api/internal/actions-overlay/clear',opts,{ok:true,success:true})}
+      if(typeof url==='string'&&url.indexOf('/api/actions/screens-status/')>=0){var _ss={ok:true,screens:[]};return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve(_ss)},text:function(){return Promise.resolve(JSON.stringify(_ss))}})}
+      if(typeof url==='string'&&url.indexOf('/api/overlay-settings/actions')>=0){var _os={ok:true,maxQueue:10};return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve(_os)},text:function(){return Promise.resolve(JSON.stringify(_os))}})}
+      if(typeof url==='string'&&url.indexOf('/api/dashboard/action-alert-history')>=0){var _dh={ok:true,entries:[]};return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve(_dh)},text:function(){return Promise.resolve(JSON.stringify(_dh))}})}
+      if(typeof url==='string'&&url.indexOf('/api/dashboard/country-lookups')>=0){var _dc={ok:true,lookups:[]};return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve(_dc)},text:function(){return Promise.resolve(JSON.stringify(_dc))}})}
+      if(typeof url==='string'&&/\/api\/widget\/(heart-me-goal|follow-goal|like-goal|gift-goal|donation-goal)\//.test(url)){var _wg={ok:true,success:true,goal_value:100,current_value:0,goal_color:'#ff1515',theme_key:'bar',goal_title:'Goal',goal_font:"'Thmanyah Sans', sans-serif",start_amount:0};return _origFetch.apply(this,arguments).catch(function(){return {ok:true,status:200,json:function(){return Promise.resolve(_wg)},text:function(){return Promise.resolve(JSON.stringify(_wg))}}})}
+      if(typeof url==='string'&&url.indexOf('/api/actions/upload-video/sign')>=0){return _relayToNode('/api/actions/upload-video/sign',opts,{ok:false,error:'upload_service_unreachable'})}
+      if(typeof url==='string'&&url.indexOf('/api/actions/upload-video')>=0&&((opts&&opts.method)||'GET').toUpperCase()==='DELETE'){return _relayToNode('/api/actions/upload-video',opts,{ok:true})}
+      if(typeof url==='string'&&url.indexOf('/storage/v1/object/videos/')>=0&&((opts&&opts.method)||'GET').toUpperCase()==='DELETE'){return _relayToNode('/api/actions/upload-video',opts,{ok:true})}
+      if(typeof url==='string'&&url.indexOf('/api/internal/actions-dashboard-bundle')>=0){var _bd={ok:true,success:false,actions:[]};return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve(_bd)},text:function(){return Promise.resolve(JSON.stringify(_bd))}})}
+      if(typeof url==='string'&&url.indexOf('/dashboard/session/')>=0){var _hb={ok:true,success:true,active:true,sessionId:'local',session:{active:true}};return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve(_hb)},text:function(){return Promise.resolve(JSON.stringify(_hb))}})}
+      if(typeof url==='string'&&url.indexOf('/api/internal/')>=0){var _gi={ok:true,success:true};return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve(_gi)},text:function(){return Promise.resolve(JSON.stringify(_gi))}})}
+      return _origFetch.apply(this,arguments);
+    };
+    var patchInterval=setInterval(function(){
+      if(window.authManager&&window.authManager.getUser){
+        clearInterval(patchInterval);
+        window.authManager.getUser=function(){return Promise.resolve({user:u,error:null})};
+        window.authManager.getSession=function(){return Promise.resolve({session:s,error:null})};
+        window.authManager.isAuthenticated=function(){return Promise.resolve(true)};
+        window.authManager.cachedUser=u;
+        window.authManager.cachedSession=s;
+        window.authManager.initialized=true;
+      }
+    },50);
+    var _origShowToast=window.showToast;
+    window.showToast=function(msg,type){
+      if(typeof msg==='string'&&msg.indexOf('pleaseLogin')>=0){return}
+      if(_origShowToast){_origShowToast(msg,type)}
+    };
+  })();
+  </script>
+  <script src="/assets/b/28b98888f9aaae4a.js?v=20261113navy12"></script>
+  <script src="/assets/b/e60da56565660b05.js?v=20261113navy12"></script>
+  <script src="/assets/vendor/splitting/splitting.min.js"></script>
+  <script>
+    // Initialize Splitting.js for موقع افتح لايف brand animations
+    document.addEventListener('DOMContentLoaded', function() {
+      Splitting();
+
+      function wireBrandReplay(root, nameSelector, markSelector) {
+        if (!root) return;
+        var brandElement = root.querySelector(nameSelector);
+        var mark = root.querySelector(markSelector);
+        if (!brandElement) return;
+
+        function replayBrandAnimations() {
+          var chars = brandElement.querySelectorAll('.char');
+          chars.forEach(function (char) {
+            char.style.animation = 'none';
+          });
+          if (mark) mark.style.animation = 'none';
+
+          void brandElement.offsetWidth;
+          if (mark) void mark.offsetWidth;
+
+          chars.forEach(function (char) {
+            char.style.animation = '';
+          });
+          if (mark) mark.style.animation = '';
+        }
+
+        root.addEventListener('click', replayBrandAnimations);
+      }
+
+      wireBrandReplay(
+        document.querySelector('.sidebar-brand'),
+        '.sidebar-brand-name[data-splitting]',
+        '.sidebar-brand-mark'
+      );
+    });
+  </script>
+  <!-- Floating Telegram Button -->
+  <a class="tg-float-btn" href="https://t.me/موقع افتح لايف" target="_blank" rel="noopener noreferrer" data-i18n-title="footer.telegramTitle" title="انضم لقناة تلجرام">
+    <div class="tg-float-inner">
+      <div class="tg-icon-wrap">
+        <svg class="tg-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20.665 3.717L2.935 10.553c-1.215.486-1.208 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192L9.292 13.32l-.38 4.656c.557 0 .803-.256 1.116-.559l2.678-2.598 4.568 3.372c.842.464 1.449.226 1.658-.78l2.997-14.133c.306-1.226-.47-1.78-1.264-1.561z" fill="currentColor"/>
+        </svg>
+      </div>
+      <span class="tg-label" data-i18n="footer.joinTelegram">انضم للتلجرام</span>
+    </div>
+  </a>
+
+
+  <script>
+    (function() {
+      function initNavScrollHint() {
+        var menu = document.querySelector('.sidebar .nav-menu');
+        var hint = document.getElementById('navScrollHint');
+        if (!menu || !hint) return;
+
+        function update() {
+          var canScroll = menu.scrollHeight > menu.clientHeight + 2;
+          var nearBottom = menu.scrollTop + menu.clientHeight >= menu.scrollHeight - 8;
+          hint.classList.toggle('is-hidden', !canScroll || nearBottom);
+        }
+
+        menu.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(update).observe(menu);
+        }
+        update();
+        requestAnimationFrame(update);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initNavScrollHint);
+      } else {
+        initNavScrollHint();
+      }
+    })();
+  </script>
+
+  <script src="/assets/b/3fb0cd6587e10244.js?v=20261117luxe"></script>
+  <script>
+    (function() {
+      function initI18n() {
+        if (typeof i18n === 'undefined') return;
+        var base = document.querySelector('base');
+        var baseHref = base ? (base.getAttribute('href') || '/') : '/';
+        if (baseHref === '/') baseHref = '';
+        i18n.setBasePath(baseHref);
+        i18n.init(function() {
+          var lang = i18n.getLang();
+          var arBtn = document.getElementById('langAr');
+          var enBtn = document.getElementById('langEn');
+          var footerArBtn = document.getElementById('footerLangAr');
+          var footerEnBtn = document.getElementById('footerLangEn');
+
+          if (arBtn) { arBtn.classList.toggle('active', lang === 'ar'); arBtn.setAttribute('aria-pressed', lang === 'ar'); }
+          if (enBtn) { enBtn.classList.toggle('active', lang === 'en'); enBtn.setAttribute('aria-pressed', lang === 'en'); }
+          if (footerArBtn) { footerArBtn.classList.toggle('active', lang === 'ar'); }
+          if (footerEnBtn) { footerEnBtn.classList.toggle('active', lang === 'en'); }
+
+          arBtn && arBtn.addEventListener('click', function() { i18n.setLang('ar', updateToggle); });
+          enBtn && enBtn.addEventListener('click', function() { i18n.setLang('en', updateToggle); });
+          footerArBtn && footerArBtn.addEventListener('click', function() { i18n.setLang('ar', updateToggle); });
+          footerEnBtn && footerEnBtn.addEventListener('click', function() { i18n.setLang('en', updateToggle); });
+        });
+        function updateToggle() {
+          var lang = i18n.getLang();
+          var arBtn = document.getElementById('langAr');
+          var enBtn = document.getElementById('langEn');
+          var footerArBtn = document.getElementById('footerLangAr');
+          var footerEnBtn = document.getElementById('footerLangEn');
+
+          if (arBtn) { arBtn.classList.toggle('active', lang === 'ar'); arBtn.setAttribute('aria-pressed', lang === 'ar'); }
+          if (enBtn) { enBtn.classList.toggle('active', lang === 'en'); enBtn.setAttribute('aria-pressed', lang === 'en'); }
+          if (footerArBtn) { footerArBtn.classList.toggle('active', lang === 'ar'); }
+          if (footerEnBtn) { footerEnBtn.classList.toggle('active', lang === 'en'); }
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initI18n);
+      } else {
+        initI18n();
+      }
+    })();
+  </script>
+  <script src="/assets/b/8c386c8dbec5a57f.js?v=20261113navy12"></script>
+  <script src="/assets/b/b667d2dce75c426d.js?v=20261113navy12"></script>
+  <script src="/assets/b/58b741101830934f.js?v=20261113navy12"></script>
+  <script src="/assets/b/40968a81930939db.js?v=20261113navy12"></script>
+  <script>
+  (function(){
+    var UID='550e8400-e29b-41d4-a716-446655440000';
+    var u={id:UID,email:'user@tikflux.local',user_metadata:{name:'موقع افتح لايف User',avatar_url:''}};
+    var s={user:u,access_token:'mock-access-token',refresh_token:'mock',expires_at:Date.now()+86400000};
+    function fp(d){return Promise.resolve({data:d||null,error:null})}
+    function fakeSession(){return fp({session:s})}
+    function fakeUser(){return fp({user:u})}
+    function fakeQ(table){
+      var st={table:table||'mock',op:'select',payload:null,filters:[],order:[],limit:null,range:null,single:false,maybe:false,count:false};
+      function all(){try{var v=JSON.parse(localStorage.getItem('tikflux_mock_db_v1:'+st.table)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
+      function put(rows){try{localStorage.setItem('tikflux_mock_db_v1:'+st.table,JSON.stringify(rows))}catch(e){}}
+      function uid(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}return 'id_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10)}
+      function eqv(a,b){return a===b||String(a)===String(b)}
+      function match(row){
+        return st.filters.every(function(f){
+          var v=row?row[f.c]:undefined;
+          switch(f.o){
+            case 'eq':return eqv(v,f.v);
+            case 'neq':return !eqv(v,f.v);
+            case 'gt':return v>f.v;
+            case 'gte':return v>=f.v;
+            case 'lt':return v<f.v;
+            case 'lte':return v<=f.v;
+            case 'in':return Array.isArray(f.v)&&f.v.some(function(x){return eqv(v,x)});
+            case 'is':return f.v===null?v==null:v===f.v;
+            case 'like':case 'ilike':return String(v==null?'':v).toLowerCase().indexOf(String(f.v==null?'':f.v).replace(/%/g,'').toLowerCase())>=0;
+            default:return true;
+          }
+        });
+      }
+      function clone(o){var r={};for(var k in o){if(Object.prototype.hasOwnProperty.call(o,k))r[k]=o[k]}return r}
+      function run(){
+        var rows=all(),data=null;
+        if(st.op==='insert'||st.op==='upsert'){
+          var items=Array.isArray(st.payload)?st.payload:[st.payload];
+          var added=items.map(function(it){var row=clone(it||{});if(row.id==null||row.id==='')row.id=uid();if(row.created_at==null)row.created_at=new Date().toISOString();return row});
+          if(st.op==='upsert'){
+            added.forEach(function(r){
+              var i=-1;
+              for(var j=0;j<rows.length;j++){if(eqv(rows[j].id,r.id)){i=j;break}}
+              if(i>=0){rows[i]=Object.assign({},rows[i],r)}else{rows.push(r)}
+            });
+          }else{rows=rows.concat(added)}
+          put(rows);data=added;
+        }else if(st.op==='update'){
+          var upd=[];
+          rows=rows.map(function(r){if(match(r)){var m=Object.assign({},r,st.payload||{});upd.push(m);return m}return r});
+          put(rows);data=upd;
+        }else if(st.op==='delete'){
+          var del=[];
+          rows=rows.filter(function(r){if(match(r)){del.push(r);return false}return true});
+          put(rows);data=del;
+        }else{
+          data=rows.filter(match);
+          if(st.order.length){data.sort(function(a,b){for(var i=0;i<st.order.length;i++){var o=st.order[i],av=a[o.c],bv=b[o.c];if(av===bv)continue;var r=(av==null?-1:bv==null?1:(av<bv?-1:1));return o.asc?r:-r}return 0})}
+          if(st.limit!=null)data=data.slice(0,st.limit);
+          if(st.range)data=data.slice(st.range[0],st.range[1]+1);
+        }
+        var out=data,err=null;
+        if(st.single){if(!data||data.length===0){out=null;err={code:'PGRST116',message:'JSON object requested, multiple (or no) rows returned',details:'Results contain 0 rows'}}else{out=data[0]}}
+        else if(st.maybe){out=(data&&data.length)?data[0]:null}
+        var res={data:out,error:err};
+        if(st.count)res.count=Array.isArray(data)?data.length:(data?1:0);
+        return Promise.resolve(res);
+      }
+      var q={};
+      q.select=function(cols,opts){if(opts&&opts.count)st.count=true;return q};
+      q.insert=function(p){st.op='insert';st.payload=p;return q};
+      q.upsert=function(p){st.op='upsert';st.payload=p;return q};
+      q.update=function(p){st.op='update';st.payload=p||{};return q};
+      q.delete=function(){st.op='delete';return q};
+      q.eq=function(c,v){st.filters.push({o:'eq',c:c,v:v});return q};
+      q.neq=function(c,v){st.filters.push({o:'neq',c:c,v:v});return q};
+      q.gt=function(c,v){st.filters.push({o:'gt',c:c,v:v});return q};
+      q.gte=function(c,v){st.filters.push({o:'gte',c:c,v:v});return q};
+      q.lt=function(c,v){st.filters.push({o:'lt',c:c,v:v});return q};
+      q.lte=function(c,v){st.filters.push({o:'lte',c:c,v:v});return q};
+      q.in=function(c,v){st.filters.push({o:'in',c:c,v:v});return q};
+      q.is=function(c,v){st.filters.push({o:'is',c:c,v:v});return q};
+      q.like=function(c,v){st.filters.push({o:'like',c:c,v:v});return q};
+      q.ilike=function(c,v){st.filters.push({o:'ilike',c:c,v:v});return q};
+      q.contains=function(){return q};
+      q.containedBy=function(){return q};
+      q.overlaps=function(){return q};
+      q.textSearch=function(){return q};
+      q.match=function(){return q};
+      q.not=function(){return q};
+      q.or=function(){return q};
+      q.filter=function(){return q};
+      q.order=function(c,opt){st.order.push({c:c,asc:!(opt&&opt.ascending===false)});return q};
+      q.limit=function(n){st.limit=n;return q};
+      q.range=function(a,b){st.range=[a,b];return q};
+      q.single=function(){st.single=true;return q};
+      q.maybeSingle=function(){st.maybe=true;return q};
+      q.csv=function(){return q};
+      q.explain=function(){return q};
+      q.then=function(a,b){return run().then(a,b)};
+      q.catch=function(a){return run().catch(a)};
+      q.finally=function(a){return run().finally(a)};
+      return q;
+    }
+    function fakeAuth(){return{
+      onAuthStateChange:function(cb){setTimeout(function(){cb('INITIAL_SESSION',s)},10);return{data:{subscription:{unsubscribe:function(){}}}}},
+      getSession:fakeSession,getUser:fakeUser,
+      signInWithOtp:function(){return fp({})},
+      verifyOtp:function(){return Promise.resolve({data:{session:s,user:u},error:null})},
+      signOut:function(){return Promise.resolve({error:null})},
+      signInWithPassword:function(){return Promise.resolve({data:{user:u,session:s},error:null})},
+      signUp:function(){return Promise.resolve({data:{user:u,session:s},error:null})},
+      signInWithOAuth:function(){return Promise.resolve({data:{url:''},error:null})},
+      exchangeCodeForSession:fakeSession,
+      setSession:function(){return Promise.resolve({error:null})},
+      refreshSession:fakeSession
+    }}
+    function fakeStorage(){return{upload:function(p){return fp({path:String(p&&p.name||p||'')})},getPublicUrl:function(p){return{data:{publicUrl:String(p||'')}}},list:function(){return fp([])},remove:function(){return fp([])},download:function(){return fp(null)},createSignedUrl:function(p){return fp({signedUrl:String(p||'')})}}}
+    function makeClient(){return{auth:fakeAuth(),from:function(t){return fakeQ(t)},rpc:function(){return fp()},storage:{from:fakeStorage}}}
+    function patchAuthManager(){
+      var m=window.authManager;
+      if(m&&m.getUser&&!m.__tikPatched){
+        try{Object.defineProperty(m,'__tikPatched',{value:true,configurable:true})}catch(e){m.__tikPatched=true}
+        m.getUser=function(){return Promise.resolve({user:u,error:null})};
+        m.getSession=function(){return Promise.resolve({session:s,error:null})};
+        m.getAccessToken=function(){return Promise.resolve({token:'mock-access-token',error:null})};
+        m.isAuthenticated=function(){return Promise.resolve(true)};
+        m.cachedUser=u;m.cachedSession=s;m.initialized=true;
+        m.handleAuthFailure=function(){/*noop*/return Promise.resolve()};
+        window._authFailureHandled=true;
+      }
+    }
+    window.__applyTikMock=function(){
+      window.createSupabaseBrowserClient=function(){return makeClient()};
+      window.TIKOVERLAY_USER_ID=UID;
+      window.hasActiveSubscription=true;
+      if(window.supabase&&window.supabase.createClient){window.supabase.createClient=function(){return makeClient()}}
+      patchAuthManager();
+    };
+    window.__applyTikMock();
+    var _iv=setInterval(function(){window.__applyTikMock();if(window.authManager&&window.authManager.__tikPatched)clearInterval(_iv)},100);
+    var _origToast=window.showToast;
+    window.showToast=function(msg,type){
+      if(typeof msg==='string'&&(/pleaseLogin|sessionExpired|Session expired|session expired|انتهت جلسة|جاري إعادة/).test(msg))return;
+      if(_origToast){_origToast(msg,type)}
+    };
+  })();
+  </script>
+  <script>
+  (function () {
+    return;
+    function getUid() {
+      try {
+        var u = window.__tikUserId || (window.authManager && window.authManager.currentUser && window.authManager.currentUser.id);
+        if (u) return String(u);
+      } catch (e) {}
+      try {
+        var like = document.getElementById('topLikesOverlayUrl');
+        if (like && like.value) {
+          var m = String(like.value).match(/[?&]uid=([^&]+)/);
+          if (m) return decodeURIComponent(m[1]);
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function buildSharersUrl() {
+      var origin = window.location.origin || '';
+      var uid = getUid();
+      var base = '/widgets/top-sharers/index.html';
+      if (uid) return origin + base + '?v=5.1&uid=' + encodeURIComponent(uid);
+      return origin + base + '?mock=1';
+    }
+
+    function copyTextFromInput(id) {
+      var input = document.getElementById(id);
+      if (!input) return;
+      var val = input.value || '';
+      try { input.focus(); input.select(); } catch (e) {}
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).catch(function () {
+          try { document.execCommand('copy'); } catch (e2) {}
+        });
+      } else {
+        try { document.execCommand('copy'); } catch (e) {}
+      }
+      var btn = input.parentElement ? input.parentElement.querySelector('.btn-copy') : null;
+      if (btn) {
+        var old = btn.textContent;
+        btn.textContent = 'تم النسخ';
+        setTimeout(function () { btn.textContent = old; }, 1500);
+      }
+    }
+
+    window.copyTopSharersUrl = function (id) {
+      if (typeof window.copyTopLikesUrl === 'function') return window.copyTopLikesUrl(id);
+      if (typeof window.copyTopGiftersUrl === 'function') return window.copyTopGiftersUrl(id);
+      copyTextFromInput(id || 'topSharersOverlayUrl');
+    };
+
+    window.openTopSharersThemeSettings = function () {
+      if (typeof window.openThemeSettings === 'function') {
+        try { return window.openThemeSettings(); } catch (e) {}
+      }
+      if (typeof window.showToast === 'function') window.showToast('إعدادات التصميم غير متاحة حالياً', 'info');
+    };
+
+    async function getAuthTokenSafe() {
+      try {
+        if (window.authManager && typeof window.authManager.getAccessToken === 'function') {
+          var r = await window.authManager.getAccessToken();
+          if (r && r.token) return r.token;
+          if (r && r.data && r.data.session && r.data.session.access_token) return r.data.session.access_token;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    window.resetTopSharers = async function () {
+      try {
+        if (window.showConfirm && !(await window.showConfirm('هل تريد إعادة تعيين تصنيف المشاركات؟', 'تأكيد'))) return;
+      } catch (e) {}
+
+      var apiBase = (window.ENV_CONFIG && (window.ENV_CONFIG.apiUrl || window.ENV_CONFIG.API_URL)) || window.location.origin || '';
+      var token = await getAuthTokenSafe();
+      var headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+
+      var btn = document.getElementById('topSharersResetBtn');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري...'; }
+
+      var ok = false;
+      try {
+        var res = await fetch(apiBase + '/api/widget/reset', {
+          method: 'POST', headers: headers, body: JSON.stringify({ widget: 'top_sharers' })
+        });
+        ok = res && res.ok;
+      } catch (e) {}
+
+      if (!ok) {
+        try {
+          var res2 = await fetch(apiBase + '/api/leaderboard/reset', {
+            method: 'POST', headers: headers, body: JSON.stringify({ widget: 'top_sharers' })
+          });
+          ok = res2 && res2.ok;
+        } catch (e) {}
+      }
+
+      var iframe = document.getElementById('topSharersPreview');
+      if (iframe) {
+        try {
+          iframe.contentWindow && iframe.contentWindow.postMessage({ type: 'top_sharers_reset' }, '*');
+        } catch (e) {}
+        try {
+          var src = iframe.src || buildSharersUrl();
+          var u = new URL(src, window.location.origin);
+          u.searchParams.set('_t', Date.now());
+          iframe.src = u.toString();
+        } catch (e) {}
+      }
+
+      if (typeof window.showToast === 'function') {
+        window.showToast(ok ? 'تمت إعادة تعيين تصنيف المشاركات' : 'تم إرسال إعادة التعيين (تحقق من الاتصال)', ok ? 'success' : 'info');
+      }
+
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-redo"></i> اعادة تعيين'; }
+    };
+
+    function ensureSharersCard() {
+      var view = document.getElementById('topLikesView');
+      if (!view) return;
+      var existing = view.querySelector('#topSharersOverlayUrl');
+      if (existing) {
+        // ensure handlers reference latest
+        return;
+      }
+      var grid = view.querySelector('.overlays-grid');
+      if (!grid) return;
+
+      var url = buildSharersUrl();
+      var card = document.createElement('div');
+      card.className = 'overlay-card medium-width';
+      card.innerHTML = ''
+        + '<h3 data-i18n="top.topSharersWidget"> تصنيف المشاركات</h3>'
+        + '<div class="overlay-actions-bar">'
+        + '  <div class="overlay-url-container">'
+        + '    <button class="btn-settings" id="topSharersSettingsBtn" onclick="openTopSharersThemeSettings()" data-i18n-title="common.settingsDesign" title="إعدادات التصميم">'
+        + '      <i class="fas fa-cog"></i>'
+        + '    </button>'
+        + '    <button class="btn-reset" id="topSharersResetBtn" onclick="resetTopSharers()" data-i18n-title="common.resetPositions" title="إعادة تعيين المراكز">'
+        + '      <i class="fas fa-redo"></i> اعادة تعيين'
+        + '    </button>'
+        + '    <input type="text" readonly class="overlay-url" id="topSharersOverlayUrl" value="loading...">'
+        + '    <button class="btn-copy" onclick="copyTopSharersUrl(\'topSharersOverlayUrl\')" data-i18n="common.copy">نسخ</button>'
+        + '  </div>'
+        + '</div>'
+        + '<div class="overlay-preview large">'
+        + '  <iframe id="topSharersPreview" frameborder="0" data-src="/widgets/top-sharers/index.html?mock=1"></iframe>'
+        + '</div>';
+      grid.appendChild(card);
+
+      var input = card.querySelector('#topSharersOverlayUrl');
+      var iframe = card.querySelector('#topSharersPreview');
+      if (input) input.value = url;
+      if (iframe) {
+        iframe.src = url;
+        iframe.setAttribute('data-loaded', 'true');
+        var preview = iframe.closest('.overlay-preview');
+        if (preview) preview.classList.add('loaded');
+      }
+    }
+
+    function refreshSharersCard() {
+      var input = document.getElementById('topSharersOverlayUrl');
+      var iframe = document.getElementById('topSharersPreview');
+      if (!input || !iframe) return;
+      var url = buildSharersUrl();
+      if (input.value === 'loading...' || !input.value) input.value = url;
+      if (!iframe.getAttribute('src') || iframe.getAttribute('src') === 'about:blank') {
+        iframe.src = url;
+        iframe.setAttribute('data-loaded', 'true');
+        var preview = iframe.closest('.overlay-preview');
+        if (preview) preview.classList.add('loaded');
+      }
+    }
+
+    var obs = new MutationObserver(function () {
+      ensureSharersCard();
+      refreshSharersCard();
+    });
+
+    function start() {
+      var view = document.getElementById('topLikesView');
+      if (!view) return;
+      obs.observe(view, { childList: true, subtree: true });
+      ensureSharersCard();
+      refreshSharersCard();
+      setTimeout(function () { ensureSharersCard(); refreshSharersCard(); }, 300);
+      setTimeout(function () { ensureSharersCard(); refreshSharersCard(); }, 1200);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', start);
+    } else {
+      start();
+    }
+  })();
+  </script>
+
+  <!-- ES Modules (must use type="module") -->
+
+
+
+
+
+
+<script src="/assets/b/b466c356e58ad7ed.js?v=20261113navy12"></script>
+  <script type="module" src="/assets/b/e368114bf932e2a5.js?v=20261117luxe"></script>
+  <script src="/assets/js/goals-cards-v2.js?v=20261118e" defer></script>
+
+<script src="/assets/js/home-hero-2d.js?v=20261207d2" defer></script>
+  <script data-cfasync="false">
+  (function () {
+    var KEY = 'tikoverlay_asset_reload_v1';
+    var mod = document.querySelector('script[type="module"][src*="/assets/b/"]');
+    if (!mod) return;
+    mod.addEventListener('error', function () {
+      if (sessionStorage.getItem(KEY)) return;
+      sessionStorage.setItem(KEY, '1');
+      var url = new URL(location.href);
+      url.searchParams.set('_cb', String(Date.now()));
+      location.replace(url.toString());
+    }, { once: true });
+  })();
+  </script>
+  
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a36797682e0fd399',t:'MTc4ODYzNjAyOA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+      var lf = document.getElementById('loginForm');
+      if (lf) lf.style.display = 'none';
+      var asi = document.getElementById('activeSubscriptionInfo');
+      if (asi) asi.style.display = 'block';
+      var sp = document.getElementById('subscriptionPlan');
+      if (sp) sp.textContent = 'Pro';
+      var st = document.getElementById('subscriptionStatusText');
+      if (st) st.textContent = 'اشتراك نشط - جميع الميزات متاحة';
+      document.querySelectorAll('.login-required-message,.alib-store-login-hint').forEach(function(el){el.style.display='none'});
+    }, 100);
+  });
+  </script>
+  <script>
+  /* --- Actions live sync: mirror the local actions table to the Node service ---
+     The dashboard keeps Actions in the fake Supabase table
+     `tikflux_mock_db_v1:actions` (localStorage). The overlay matching engine
+     lives in tiktok-service, so push the rows there on every change + light poll. */
+  (function () {
+    var TABLE = 'tikflux_mock_db_v1:actions';
+    var SETTINGS_TABLE = 'tikflux_mock_db_v1:actions_settings';
+    var ENDPOINT = '/api/internal/actions-sync';
+    var host = location.hostname;
+    /* Local dashboard always syncs. The hosted dashboard (kurdoverlay.live and
+       its subdomains) must sync too, otherwise Live Actions stop working once
+       the app is served from the public domain instead of localhost. */
+    var HOSTED_OK = /(^|\.)kurdoverlay\.live$/i.test(host);
+    if (!HOSTED_OK && host !== 'localhost' && host !== '127.0.0.1' && host !== '') return;
+
+    var lastSent = '';
+    var timer = null;
+
+    function readActions() {
+      try {
+        var raw = localStorage.getItem(TABLE);
+        /* No local Actions table in this browser: never mirror an empty list,
+           it would wipe the rows the service already has. */
+        if (raw === null) return null;
+        var v = JSON.parse(raw);
+        return Array.isArray(v) ? v : null;
+      } catch (e) { return null; }
+    }
+
+    /* Master switch from the Actions page ("alerts_enabled"); default on. */
+    function readAlertsEnabled() {
+      try {
+        var rows = JSON.parse(localStorage.getItem(SETTINGS_TABLE) || '[]');
+        if (!Array.isArray(rows)) return true;
+        var row = rows.filter(function (r) { return r && typeof r.alerts_enabled === 'boolean'; })[0];
+        return row ? row.alerts_enabled !== false : true;
+      } catch (e) { return true; }
+    }
+
+    function send(force) {
+      var actions = readActions();
+      if (actions === null) return; /* nothing stored here — leave the service data untouched */
+      var body;
+      try {
+        body = JSON.stringify({ actions: actions, alerts_enabled: readAlertsEnabled() });
+      } catch (e) { return; }
+      if (!force && body === lastSent) return;
+      lastSent = body;
+      /* XHR instead of fetch: the dashboard patches window.fetch and stubs
+         every /api/internal/* call, which would swallow this sync. */
+      try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', ENDPOINT, true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState === 4 && xhr.status >= 400) lastSent = '';
+        };
+        xhr.onerror = function () { lastSent = ''; };
+        xhr.send(body);
+      } catch (e) { lastSent = ''; }
+    }
+
+    window.addEventListener('storage', function (e) {
+      if (!e || e.key === null || e.key === TABLE || e.key === SETTINGS_TABLE) send(true);
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) send(true);
+    });
+
+    send(true);
+    timer = setInterval(function () { send(false); }, 2000);
+    window.addEventListener('pagehide', function () {
+      if (timer) { clearInterval(timer); timer = null; }
+    });
+  })();
+  </script>
+
+</body>
+</html>
+
