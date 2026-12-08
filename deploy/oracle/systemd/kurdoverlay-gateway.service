@@ -1,0 +1,22 @@
+[Unit]
+Description=KurdOverlay public gateway (8080 -> 3000 HTTP / 8091 WebSocket)
+After=network-online.target kurdoverlay-node.service kurdoverlay-web.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kurd
+Group=kurd
+WorkingDirectory=/opt/kurdoverlay/app/deploy
+Environment=PYTHONUNBUFFERED=1
+Environment=GATEWAY_PORT=8080
+Environment=GATEWAY_HTTP_PORT=3000
+Environment=GATEWAY_WS_PORT=8091
+ExecStart=/usr/bin/python3 -u /opt/kurdoverlay/app/deploy/gateway.py
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+[Unit]
+Description=KurdOverlay TikTok LIVE service (API + WebSocket)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kurd
+Group=kurd
+WorkingDirectory=/opt/kurdoverlay/app/tiktok-service
+Environment=NODE_ENV=production
+Environment=PORT=8091
+Environment=PUBLIC_BASE_URL=https://kurdoverlay.live
+Environment=EVENTS_LOG_MAX_BYTES=52428800
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+LimitNOFILE=65535
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

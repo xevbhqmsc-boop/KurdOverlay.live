@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the KurdOverlay backup every day at 04:15
+
+[Timer]
+OnCalendar=*-*-* 04:15:00
+Persistent=true
+RandomizedDelaySec=10m
+
+[Install]
+WantedBy=timers.target

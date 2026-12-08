@@ -1,0 +1,31 @@
+# KurdOverlay log rotation (safety net on top of the in-app rotation)
+#
+# server.js already renames events.log when it passes EVENTS_LOG_MAX_BYTES
+# (default 50 MB). logrotate is here for the leftover / legacy files and for
+# any manual runs, so a forgotten process can never fill the disk.
+
+/opt/kurdoverlay/app/data/events.log
+/opt/kurdoverlay/app/data/events.log.1
+/opt/kurdoverlay/app/tiktok-service/events.log
+/opt/kurdoverlay/app/tiktok-service/node_stdout.log
+/opt/kurdoverlay/app/tiktok-service/node_stderr.log
+{
+    daily
+    rotate 7
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+    su kurd kurd
+}
+
+/var/log/kurdoverlay-*.log {
+    weekly
+    rotate 8
+    missingok
+    notifempty
+    compress
+    delaycompress
+    create 0640 root adm
+}

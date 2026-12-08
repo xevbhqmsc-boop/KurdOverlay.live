@@ -1,0 +1,10 @@
+[Unit]
+Description=KurdOverlay daily backup (SQLite snapshot + JSON + uploads)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/kurdoverlay/app/deploy/oracle/backup.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

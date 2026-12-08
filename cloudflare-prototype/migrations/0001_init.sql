@@ -1,0 +1,47 @@
+CREATE TABLE IF NOT EXISTS kv (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS goal_progress (
+  key TEXT PRIMARY KEY,
+  current REAL NOT NULL DEFAULT 0,
+  target REAL NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS latest_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_type TEXT NOT NULL,
+  payload TEXT NOT NULL,
+  ts INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS latest_events_type_id
+  ON latest_events(event_type, id DESC);
+
+CREATE TABLE IF NOT EXISTS comments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  unique_id TEXT,
+  nickname TEXT,
+  avatar TEXT,
+  text TEXT,
+  ts INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS donations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  amount REAL NOT NULL,
+  currency TEXT DEFAULT 'USD',
+  note TEXT DEFAULT '',
+  ts INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS bot_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  text TEXT NOT NULL,
+  from_bot INTEGER NOT NULL DEFAULT 1,
+  ts INTEGER NOT NULL
+);

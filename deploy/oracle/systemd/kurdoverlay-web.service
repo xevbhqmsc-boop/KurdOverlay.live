@@ -1,0 +1,21 @@
+[Unit]
+Description=KurdOverlay dashboard + static site + API proxy (port 3000)
+# The dashboard proxies /api to the Node service, so start after it.
+After=network-online.target kurdoverlay-node.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kurd
+Group=kurd
+WorkingDirectory=/opt/kurdoverlay/app
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONIOENCODING=utf-8
+ExecStart=/usr/bin/python3 -u /opt/kurdoverlay/app/server.py
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
