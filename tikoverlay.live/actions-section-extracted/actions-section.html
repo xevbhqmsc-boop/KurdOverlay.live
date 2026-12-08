@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Actions — KurdOverlay</title>
+<link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/vendor/splitting/splitting.css">
+<link rel="stylesheet" href="assets/vendor/splitting/splitting-cells.css">
+<link rel="stylesheet" href="assets/css/main-dashboard.v1.css">
+<link rel="stylesheet" href="assets/css/actions-avatar-frame.css">
+<link rel="stylesheet" href="assets/css/tikoverlay-color-picker.css">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { min-height: 100vh; }
+  .standalone-wrap { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; }
+  .standalone-head { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .standalone-head h1 { margin: 0; font-size: 20px; font-weight: 600; color: var(--text-primary, #f5f6f8); }
+  .standalone-head span { font-size: 11px; letter-spacing: 1.4px; color: #8b8d95; }
+  #actionsView { display: block !important; }
+</style>
+</head>
+<body>
+<div class="standalone-wrap">
+  <div class="standalone-head"><h1>الإجراءات</h1><span>ACTIONS / STANDALONE</span></div>
+<div id="actionsView" class="view" style="display:block;">
+        <div class="actions-container">
+          <h2><i class="fas fa-gift actions-page-icon-red" aria-hidden="true"></i><span data-i18n="actions.title">Actions</span></h2>
+
+          <div class="actions-page-layout">
+            <div class="actions-page-main">
+          
+          <!-- Create action + AI trigger -->
+          <div class="card actions-create-toolbar">
+            <div class="actions-create-toolbar__inner">
+              <button class="btn-primary btn-create-action" id="createActionBtn" type="button">
+                <i class="fas fa-plus-circle"></i> <span data-i18n="actions.createNewAction"> c r e a t e N e w A c t i o n</span>
+              </button>
+              <div id="actionAiAssistantMount" class="actions-create-toolbar__ai"><button type="button" class="action-ai-trigger" title="actionAi.triggerTitle" aria-label="actionAi.triggerAria" data-i18n-title="actionAi.triggerTitle" data-i18n-aria="actionAi.triggerAria"><i class="fas fa-wand-magic-sparkles"></i></button></div>
+            </div>
+          </div>
+
+          <!-- Actions List -->
+          <div class="card">
+            <div id="actionsMasterLayerRow" class="actions-master-layer">
+              <div class="actions-master-layer__text">
+                <div class="actions-master-layer__title" data-i18n="actions.masterLayerTitle"> m a s t e r L a y e r T i t l e</div>
+                <div class="actions-master-layer__hint" data-i18n="actions.masterLayerHint"> m a s t e r L a y e r H i n t</div>
+              </div>
+              <div class="actions-master-layer__controls">
+                <button type="button" id="actionsClearScreensBtn" class="actions-clear-screens-btn" data-i18n-title="actions.clearScreensTitle" title=" c l e a r S c r e e n s T i t l e" aria-label=" c l e a r S c r e e n s L a b e l">
+                  <i class="fas fa-stop" aria-hidden="true"></i>
+                  <span data-i18n="actions.clearScreensLabel"> c l e a r S c r e e n s L a b e l</span>
+                </button>
+                <div class="actions-master-layer__toggle" data-i18n-title="actions.masterLayerTitle" title=" m a s t e r L a y e r T i t l e">
+                  <span id="actionsMasterToggleLabel" class="actions-master-layer__toggle-label"> m a s t e r L a y e r T o g g l e O n</span>
+                  <label class="toggle-switch actions-master-toggle">
+                    <input type="checkbox" id="actionsMasterToggle" checked="">
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+              <h3 style="margin:0;"><i class="fas fa-list actions-page-icon-red" aria-hidden="true"></i><span data-i18n="actions.actionsList"> a c t i o n s L i s t</span></h3>
+              <button class="btn-create-group" id="createGroupBtn">
+                <i class="fas fa-folder-plus"></i> <span data-i18n="actions.groups.create">actions.groups.create</span>
+              </button>
+            </div>
+            <div id="actionsList"><p style="text-align: center; color: var(--text-secondary, #9e9e9e);"> n o A c t i o n s Y e t</p></div>
+          </div>
+
+          <!-- Last detected countries (per user, from alerts processors) -->
+          <div class="card">
+            <h3><i class="fas fa-earth-americas actions-page-icon-red" aria-hidden="true"></i><span data-i18n="actions.countryLookupsTitle"> c o u n t r y L o o k u p s T i t l e</span></h3>
+            <div id="countryLookupsContainer" style="font-size: 13px; color: var(--text-secondary, #9e9e9e);">
+      <div id="countrySearchArea" style="margin-bottom: 10px;">
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input id="countrySearchInput" type="text" placeholder=" c o u n t r y S e a r c h P l a c e h o l d e r" autocomplete="off" autocorrect="off" spellcheck="false" style="flex:1;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.06);color:var(--text-primary,#fff);font-size:13px;outline:none;">
+          <button type="button" id="countrySearchBtn" style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:8px;border:none;background:var(--primary-color,#6C63FF);color:#fff;font-size:13px;cursor:pointer;white-space:nowrap;transition:opacity .15s;"><i class="fas fa-magnifying-glass" style="opacity:0.95;" aria-hidden="true"></i><span data-i18n="actions.countrySearchBtn"> c o u n t r y S e a r c h B t n</span></button>
+        </div>
+        <div id="countrySearchResult" style="display:none;margin-top:8px;"></div>
+        <div id="countrySearchError" style="display:none;margin-top:6px;font-size:12px;color:#e57373;text-align:center;"></div>
+      </div>
+      <div id="countryTableArea" style="font-size:13px;color:var(--text-secondary,#9e9e9e);">
+        <p> c o u n t r y L o o k u p s L o a d i n g</p>
+      </div>
+    </div>
+          </div>
+
+          <!-- Overlay Screens Links -->
+          <div class="card">
+            <h3><i class="fas fa-display actions-page-icon-red" aria-hidden="true"></i><span data-i18n="actions.screenLinks"> s c r e e n L i n k s</span></h3>
+            <div id="screensContainer">
+      <div class="screens-list" style="display: flex; flex-direction: column; gap: 12px;">
+        
+          <div class="screen-item" data-screen="1" style="display: flex; align-items: center; gap: 12px; padding: 5px; background: var(--bg-secondary, #2a2a3e); border-radius: 8px; border: 1px solid var(--border-color, #444);">
+            <div class="screen-label" style="font-weight: bold; color: var(--text-primary, #e0e0e0); min-width: 50px;"><span data-i18n="actions.screen"> s c r e e n</span> 1</div>
+            <input type="text" class="screen-link-input-inline" value="http://localhost:5500/overlay/actions.html?uid=550e8400-e29b-41d4-a716-446655440000&amp;screen=1" readonly="" style="flex: 1; padding: 8px 12px; background: var(--bg-primary, #1a1a2e); color: var(--text-primary, #e0e0e0); border: 1px solid var(--border-color, #444); border-radius: 4px; font-size: 13px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
+              <label style="font-size: 10px; color: var(--text-secondary, #9e9e9e); white-space: nowrap;"><span data-i18n="actions.maxQueue"> m a x Q u e u e</span></label>
+              <input type="number" id="queueLimit-1" class="queue-limit-input" data-screen="1" min="1" max="50" value="10" style="width: 55px; padding: 6px 4px; border: 1px solid var(--border-color, #444); background: var(--bg-primary, #1a1a2e); color: var(--text-primary, #e0e0e0); border-radius: 4px; text-align: center; font-size: 13px;">
+            </div>
+            <button class="btn-copy-inline" data-screen="1" style="padding: 8px 12px; background: var(--primary-color, #4a9eff); color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; white-space: nowrap;" data-i18n="common.copy">Copy</button>
+            <div class="screen-status-indicator" id="status-1" style="display: flex; align-items: center; gap: 6px;">
+              <span class="status-dot offline" style="width: 8px; height: 8px; border-radius: 50%; background: #ff4444;"></span>
+              <span class="status-text" data-i18n="actions.offline" style="font-size: 12px; color: var(--text-secondary, #9e9e9e); min-width: 55px;"> o f f l i n e</span>
+            </div>
+          </div>
+        
+          <div class="screen-item" data-screen="2" style="display: flex; align-items: center; gap: 12px; padding: 5px; background: var(--bg-secondary, #2a2a3e); border-radius: 8px; border: 1px solid var(--border-color, #444);">
+            <div class="screen-label" style="font-weight: bold; color: var(--text-primary, #e0e0e0); min-width: 50px;"><span data-i18n="actions.screen"> s c r e e n</span> 2</div>
+            <input type="text" class="screen-link-input-inline" value="http://localhost:5500/overlay/actions.html?uid=550e8400-e29b-41d4-a716-446655440000&amp;screen=2" readonly="" style="flex: 1; padding: 8px 12px; background: var(--bg-primary, #1a1a2e); color: var(--text-primary, #e0e0e0); border: 1px solid var(--border-color, #444); border-radius: 4px; font-size: 13px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
+              <label style="font-size: 10px; color: var(--text-secondary, #9e9e9e); white-space: nowrap;"><span data-i18n="actions.maxQueue"> m a x Q u e u e</span></label>
+              <input type="number" id="queueLimit-2" class="queue-limit-input" data-screen="2" min="1" max="50" value="10" style="width: 55px; padding: 6px 4px; border: 1px solid var(--border-color, #444); background: var(--bg-primary, #1a1a2e); color: var(--text-primary, #e0e0e0); border-radius: 4px; text-align: center; font-size: 13px;">
+            </div>
+            <button class="btn-copy-inline" data-screen="2" style="padding: 8px 12px; background: var(--primary-color, #4a9eff); color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; white-space: nowrap;" data-i18n="common.copy">Copy</button>
+            <div class="screen-status-indicator" id="status-2" style="display: flex; align-items: center; gap: 6px;">
+              <span class="status-dot offline" style="width: 8px; height: 8px; border-radius: 50%; background: #ff4444;"></span>
+              <span class="status-text" data-i18n="actions.offline" style="font-size: 12px; color: var(--text-secondary, #9e9e9e); min-width: 55px;"> o f f l i n e</span>
+            </div>
+          </div>
+        
+          <div class="screen-item" data-screen="3" style="display: flex; align-items: center; gap: 12px; padding: 5px; background: var(--bg-secondary, #2a2a3e); border-radius: 8px; border: 1px solid var(--border-color, #444);">
+            <div class="screen-label" style="font-weight: bold; color: var(--text-primary, #e0e0e0); min-width: 50px;"><span data-i18n="actions.screen"> s c r e e n</span> 3</div>
+            <input type="text" class="screen-link-input-inline" value="http://localhost:5500/overlay/actions.html?uid=550e8400-e29b-41d4-a716-446655440000&amp;screen=3" readonly="" style="flex: 1; padding: 8px 12px; background: var(--bg-primary, #1a1a2e); color: var(--text-primary, #e0e0e0); border: 1px solid var(--border-color, #444); border-radius: 4px; font-size: 13px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
+              <label style="font-size: 10px; color: var(--text-secondary, #9e9e9e); white-space: nowrap;"><span data-i18n="actions.maxQueue"> m a x Q u e u e</span></label>
+              <input type="number" id="queueLimit-3" class="queue-limit-input" data-screen="3" min="1" max="50" value="10" style="width: 55px; padding: 6px 4px; border: 1px solid var(--border-color, #444); background: var(--bg-primary, #1a1a2e); color: var(--text-primary, #e0e0e0); border-radius: 4px; text-align: center; font-size: 13px;">
+            </div>
+            <button class="btn-copy-inline" data-screen="3" style="padding: 8px 12px; background: var(--primary-color, #4a9eff); color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; white-space: nowrap;" data-i18n="common.copy">Copy</button>
+            <div class="screen-status-indicator" id="status-3" style="display: flex; align-items: center; gap: 6px;">
+              <span class="status-dot offline" style="width: 8px; height: 8px; border-radius: 50%; background: #ff4444;"></span>
+              <span class="status-text" data-i18n="actions.offline" style="font-size: 12px; color: var(--text-secondary, #9e9e9e); min-width: 55px;"> o f f l i n e</span>
+            </div>
+          </div>
+        
+          <div class="screen-item" data-screen="4" style="display: flex; align-items: center; gap: 12px; padding: 5px; background: var(--bg-secondary, #2a2a3e); border-radius: 8px; border: 1px solid var(--border-color, #444);">
+            <div class="screen-label" style="font-weight: bold; color: var(--text-primary, #e0e0e0); min-width: 50px;"><span data-i18n="actions.screen"> s c r e e n</span> 4</div>
+            <input type="text" class="screen-link-input-inline" value="http://localhost:5500/overlay/actions.html?uid=550e8400-e29b-41d4-a716-446655440000&amp;screen=4" readonly="" style="flex: 1; padding: 8px 12px; background: var(--bg-primary, #1a1a2e); color: var(--text-primary, #e0e0e0); border: 1px solid var(--border-color, #444); border-radius: 4px; font-size: 13px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
+              <label style="font-size: 10px; color: var(--text-secondary, #9e9e9e); white-space: nowrap;"><span data-i18n="actions.maxQueue"> m a x Q u e u e</span></label>
+              <input type="number" id="queueLimit-4" class="queue-limit-input" data-screen="4" min="1" max="50" value="10" style="width: 55px; padding: 6px 4px; border: 1px solid var(--border-color, #444); background: var(--bg-primary, #1a1a2e); color: var(--text-primary, #e0e0e0); border-radius: 4px; text-align: center; font-size: 13px;">
+            </div>
+            <button class="btn-copy-inline" data-screen="4" style="padding: 8px 12px; background: var(--primary-color, #4a9eff); color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; white-space: nowrap;" data-i18n="common.copy">Copy</button>
+            <div class="screen-status-indicator" id="status-4" style="display: flex; align-items: center; gap: 6px;">
+              <span class="status-dot offline" style="width: 8px; height: 8px; border-radius: 50%; background: #ff4444;"></span>
+              <span class="status-text" data-i18n="actions.offline" style="font-size: 12px; color: var(--text-secondary, #9e9e9e); min-width: 55px;"> o f f l i n e</span>
+            </div>
+          </div>
+        
+          <div class="screen-item" data-screen="5" style="display: flex; align-items: center; gap: 12px; padding: 5px; background: var(--bg-secondary, #2a2a3e); border-radius: 8px; border: 1px solid var(--border-color, #444);">
+            <div class="screen-label" style="font-weight: bold; color: var(--text-primary, #e0e0e0); min-width: 50px;"><span data-i18n="actions.screen"> s c r e e n</span> 5</div>
+            <input type="text" class="screen-link-input-inline" value="http://localhost:5500/overlay/actions.html?uid=550e8400-e29b-41d4-a716-446655440000&amp;screen=5" readonly="" style="flex: 1; padding: 8px 12px; background: var(--bg-primary, #1a1a2e); color: var(--text-primary, #e0e0e0); border: 1px solid var(--border-color, #444); border-radius: 4px; font-size: 13px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
+              <label style="font-size: 10px; color: var(--text-secondary, #9e9e9e); white-space: nowrap;"><span data-i18n="actions.maxQueue"> m a x Q u e u e</span></label>
+              <input type="number" id="queueLimit-5" class="queue-limit-input" data-screen="5" min="1" max="50" value="10" style="width: 55px; padding: 6px 4px; border: 1px solid var(--border-color, #444); background: var(--bg-primary, #1a1a2e); color: var(--text-primary, #e0e0e0); border-radius: 4px; text-align: center; font-size: 13px;">
+            </div>
+            <button class="btn-copy-inline" data-screen="5" style="padding: 8px 12px; background: var(--primary-color, #4a9eff); color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; white-space: nowrap;" data-i18n="common.copy">Copy</button>
+            <div class="screen-status-indicator" id="status-5" style="display: flex; align-items: center; gap: 6px;">
+              <span class="status-dot offline" style="width: 8px; height: 8px; border-radius: 50%; background: #ff4444;"></span>
+              <span class="status-text" data-i18n="actions.offline" style="font-size: 12px; color: var(--text-secondary, #9e9e9e); min-width: 55px;"> o f f l i n e</span>
+            </div>
+          </div>
+        
+      </div>
+    </div>
+          </div>
+
+            </div>
+
+            <aside class="actions-alert-console card" aria-label=" a l e r t C o n s o l e T i t l e">
+              <div class="actions-alert-console__header">
+                <h3><i class="fas fa-clock-rotate-left actions-page-icon-red" aria-hidden="true"></i><span data-i18n="actions.alertConsoleTitle"> a l e r t C o n s o l e T i t l e</span></h3>
+                <div class="actions-alert-console__obs-row">
+                  <label class="actions-alert-console__obs-label" for="alertConsoleObsUrl" data-i18n="actions.alertConsoleObsUrl"> a l e r t C o n s o l e O b s U r l</label>
+                  <div class="actions-alert-console__obs-copy">
+                    <input type="text" readonly="" class="actions-alert-console__obs-input" id="alertConsoleObsUrl" value="Loading..." aria-label=" a l e r t C o n s o l e O b s U r l">
+                    <button type="button" class="btn-copy actions-alert-console__obs-btn" id="alertConsoleObsCopyBtn" data-i18n="common.copy" data-bound="1">Copy</button>
+                  </div>
+                </div>
+              </div>
+              <div id="alertHistoryContainer" class="actions-alert-console__body">
+      <div id="alertHistoryTableArea">
+        <p> a l e r t C o n s o l e L o a d i n g</p>
+      </div>
+    </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+</div>
+</body>
+</html>
