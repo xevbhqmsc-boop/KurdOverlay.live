@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KurdOverlay — Actions Overlay</title>
+<style>
+  :root{
+    --accent: #ff2d55;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}
+  body{
+    font-family:'Thmanyah Sans','Segoe UI',Tahoma,Arial,sans-serif;
+    color:#fff;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* Full-bleed stage: exactly like the Advanced Settings preview canvas */
+  #stage{
+    position:fixed;inset:0;
+    overflow:hidden;
+    pointer-events:none;
+  }
+
+  .scene{
+    position:absolute;inset:0;
+    opacity:0;
+    animation:sceneIn .28s ease forwards;
+  }
+  .scene.out{animation:sceneOut .28s ease forwards}
+  @keyframes sceneIn{from{opacity:0}to{opacity:1}}
+  @keyframes sceneOut{from{opacity:1}to{opacity:0}}
+
+  /* Media fills the whole canvas with object-fit: cover (preview behaviour) */
+  .scene__media{
+    position:absolute;inset:0;
+    width:100%;height:100%;
+    overflow:hidden;
+    background:transparent;
+  }
+  .scene__media video,
+  .scene__media img{
+    display:block;
+    width:100%;height:100%;
+    object-fit:cover;
+    object-position:center;
+  }
+
+  /* Layers positioned exactly like .actions-advanced-preview__avatar-layer / __text-layer */
+  .layer{
+    position:absolute;
+    left:50%;top:50%;
+    display:flex;flex-direction:column;
+    align-items:center;
+    gap:20px;
+    width:max-content;
+    max-width:min(96%,1800px);
+    text-align:center;
+    pointer-events:none;
+    text-shadow:0 2px 12px rgba(0,0,0,.75), 0 0 4px rgba(0,0,0,.5);
+    transition:opacity .35s ease;
+  }
+  .layer.is-hidden{opacity:0}
+  .avatar-layer{z-index:2}
+  .text-layer{z-index:3}
+
+  /* Avatar frame: colour ring + 4 shapes (circle / rounded / hexagon / diamond) */
+  .avatar-wrap{
+    position:relative;
+    display:flex;align-items:center;justify-content:center;
+    flex:0 0 auto;
+    overflow:hidden;
+    background:var(--ring,#ff0000);
+    padding:4px;
+  }
+  .avatar-inner{
+    width:100%;height:100%;
+    overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    background:#111;
+  }
+  .avatar-inner img{width:100%;height:100%;object-fit:cover;display:block}
+  .avatar-inner span{font-size:38%;font-weight:800;color:#fff;line-height:1}
+
+  .avatar-shape-circle,
+  .avatar-shape-circle .avatar-inner{border-radius:50%}
+  .avatar-shape-rounded,
+  .avatar-shape-rounded .avatar-inner{border-radius:28%}
+  .avatar-shape-hexagon,
+  .avatar-shape-hexagon .avatar-inner{
+    clip-path:polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  }
+  .avatar-shape-diamond,
+  .avatar-shape-diamond .avatar-inner{
+    clip-path:polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  }
+
+  /* Animated image frames (storm-rock / blaze-crystal / frame3) */
+  .avatar-wrap.avatar-frame-theme{
+    overflow:visible;
+    background:transparent;
+    padding:0;
+  }
+  .avatar-wrap.avatar-frame-theme .avatar-inner{border-radius:50%}
+  .avatar-frame-img{
+    position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%);
+    width:100%;height:100%;
+    object-fit:contain;
+    pointer-events:none;
+    z-index:5;
+  }
+
+  .scene__name{
+    font-weight:700;
+    line-height:1.25;
+    max-width:100%;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+  }
+  .scene__msg{
+    font-weight:600;
+    line-height:1.6;
+    max-width:100%;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+  }
+  .scene__gift{
+    font-size:64px;
+    line-height:1;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .scene__gift img{width:64px;height:64px;object-fit:contain;display:block}
+  .scene__gift .emoji{font-size:64px;line-height:1}
+
+  #status{
+    position:fixed;top:14px;left:14px;z-index:50;
+    display:flex;align-items:center;gap:10px;
+    padding:8px 14px;border-radius:999px;
+    background:rgba(10,10,14,.82);
+    border:1px solid rgba(255,255,255,.14);
+    font-size:13px;font-weight:600;color:#dfe3ea;
+    direction:ltr;
+  }
+  #status[hidden]{display:none}
+  #status .dot{width:9px;height:9px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 10px #ff3b3b}
+  #status.online .dot{background:#2ee06a;box-shadow:0 0 10px #2ee06a}
+
+  #hint{
+    position:fixed;inset:auto 0 24px 0;text-align:center;
+    font-size:14px;color:rgba(255,255,255,.55);
+    direction:rtl;
+  }
+  #hint[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="status" hidden><span class="dot"></span><span id="statusText">connecting…</span></div>
+<div id="hint" hidden>شاشة التنبيهات جاهزة — أرسل تنبيهاً تجريبياً من لوحة التحكم</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var params = new URLSearchParams(window.location.search);
+  var UID = (params.get('uid') || '').trim();
+  var SCREEN = Math.min(5, Math.max(1, parseInt(params.get('screen') || '1', 10) || 1));
+  var DEBUG = params.get('debug') === '1';
+  var SOUND = params.get('sound') === '1';
+  var SHOW_CHAT = params.get('chat') === '1';
+  /* Raw mode: replay every TikTok event as a generic alert.
+     Off by default so configured Actions (action_alert) are the only source. */
+  var RAW_EVENTS = params.get('raw') === '1';
+  var RAW_ONLY_TYPES = [
+    'gift_overlay_update', 'follow_overlay_update', 'share_overlay_update',
+    'member_join_overlay_update', 'subscribe_overlay_update', 'like', 'chat'
+  ];
+  var MAX_QUEUE = Math.min(50, Math.max(1, parseInt(params.get('maxQueue') || '10', 10) || 10));
+  var ALIGN = params.get('align') || 'top';
+
+  var stage = document.getElementById('stage');
+  var statusEl = document.getElementById('status');
+  var statusText = document.getElementById('statusText');
+  var hintEl = document.getElementById('hint');
+
+  if (!UID) hintEl.hidden = false;
+
+  /* ------------------------------------------------------------------ */
+  /* WebSocket                                                          */
+  /* ------------------------------------------------------------------ */
+  function wsUrl() {
+    var explicit = params.get('ws');
+    if (explicit) return explicit;
+    var cfg = window.ENV_CONFIG || {};
+    var configured = cfg.EDGE_WS_URL || cfg.edgeWsUrl;
+    if (configured) return configured;
+    var host = window.location.hostname || 'localhost';
+    return 'ws://' + host + ':8091/ws';
+  }
+
+  var ws = null;
+  var reconnectDelay = 800;
+  var pingTimer = null;
+
+  function setStatus(text, online) {
+    if (!DEBUG) return;
+    statusText.textContent = text;
+    statusEl.classList.toggle('online', !!online);
+  }
+
+  function connect() {
+    try {
+      ws = new WebSocket(wsUrl());
+    } catch (e) {
+      scheduleReconnect();
+      return;
+    }
+
+    ws.onopen = function () {
+      reconnectDelay = 800;
+      setStatus('screen ' + SCREEN + ' · online', true);
+      try {
+        ws.send(JSON.stringify({ type: 'subscribe', streamerId: UID }));
+      } catch (e) {}
+      clearInterval(pingTimer);
+      pingTimer = setInterval(function () {
+        if (ws && ws.readyState === 1) {
+          try { ws.send(JSON.stringify({ type: 'ping' })); } catch (e) {}
+        }
+      }, 25000);
+    };
+
+    ws.onmessage = function (ev) {
+      var msg;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (!msg || !msg.type) return;
+      handleMessage(msg);
+    };
+
+    ws.onclose = function () {
+      clearInterval(pingTimer);
+      setStatus('screen ' + SCREEN + ' · offline', false);
+      scheduleReconnect();
+    };
+
+    ws.onerror = function () { try { ws.close(); } catch (e) {} };
+  }
+
+  function scheduleReconnect() {
+    setTimeout(connect, reconnectDelay);
+    reconnectDelay = Math.min(15000, Math.round(reconnectDelay * 1.6));
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Alert queue                                                        */
+  /* ------------------------------------------------------------------ */
+  var queue = [];
+  var showing = false;
+
+  function enqueue(alert) {
+    if (!alert) return;
+    if (queue.length >= MAX_QUEUE) queue.shift();
+    queue.push(alert);
+    if (!showing) next();
+  }
+
+  function next() {
+    if (showing) return;
+    var alert = queue.shift();
+    if (!alert) return;
+    showing = true;
+    if (hintEl) hintEl.hidden = true;
+    resolveAlertMedia(alert).then(function (resolved) {
+      if (!resolved) { showing = false; next(); return; }
+      render(resolved);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Alert library: library_alert_id -> real video URL                  */
+  /* ------------------------------------------------------------------ */
+  var LIB_MAP = null;
+  var LIB_LOADING = null;
+
+  function normalizeLibUrl(u) {
+    u = String(u || '');
+    if (!u) return '';
+    return u.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i, '');
+  }
+
+  function loadLibraryMap() {
+    if (LIB_MAP) return Promise.resolve(LIB_MAP);
+    if (LIB_LOADING) return LIB_LOADING;
+    LIB_LOADING = fetch('/api/alert-library?include_drafts=1', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var list = Array.isArray(j) ? j : ((j && (j.alerts || j.items || j.data)) || []);
+        var map = {};
+        for (var i = 0; i < list.length; i++) {
+          var it = list[i] || {};
+          if (!it.id) continue;
+          map[String(it.id)] = normalizeLibUrl(it.preview_url || it.url || '');
+        }
+        LIB_MAP = map;
+        return map;
+      })
+      .catch(function () { LIB_MAP = {}; return LIB_MAP; });
+    return LIB_LOADING;
+  }
+
+  /* Fills alert.video_url from the library catalog when only the id was sent */
+  function resolveAlertMedia(alert) {
+    if (!alert) return Promise.resolve(null);
+    if (alert.video_url || !alert.library_alert_id) return Promise.resolve(alert);
+    return loadLibraryMap().then(function (map) {
+      var url = map[String(alert.library_alert_id)] || '';
+      if (url) alert.video_url = url;
+      return alert;
+    });
+  }
+
+  function fmtCount(n) {
+    n = Number(n) || 0;
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+    return String(n);
+  }
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function safeColor(v, fallback) {
+    return /^#[0-9a-f]{3,8}$/i.test(String(v || '')) ? v : fallback;
+  }
+
+  function clampVolume(v) {
+    var n = Number(v);
+    if (!isFinite(n)) n = 80;
+    return Math.max(0, Math.min(100, n)) / 100;
+  }
+
+  /* true unless explicitly disabled (false / 0 / "0" / "false") */
+  function isOn(v) {
+    if (v === undefined || v === null) return true;
+    if (v === false || v === 0) return false;
+    var s = String(v).toLowerCase();
+    return !(s === '0' || s === 'false' || s === 'off' || s === 'no');
+  }
+
+  function clampOffset(v, fallback) {
+    var n = typeof v === 'number' ? v : parseInt(String(v == null ? '' : v), 10);
+    if (!isFinite(n)) return fallback;
+    return Math.min(50, Math.max(-50, Math.round(n)));
+  }
+
+  /* Mirrors Qg() in the dashboard: explicit offsets win, otherwise vertical align */
+  function positions(alert) {
+    var hasPos = alert.avatar_pos_x != null || alert.avatar_pos_y != null ||
+                 alert.text_pos_x != null || alert.text_pos_y != null;
+    if (hasPos) {
+      return {
+        ax: clampOffset(alert.avatar_pos_x, 0),
+        ay: clampOffset(alert.avatar_pos_y, -34),
+        tx: clampOffset(alert.text_pos_x, 0),
+        ty: clampOffset(alert.text_pos_y, -17)
+      };
+    }
+    var va = alert.overlay_vertical_align || ALIGN;
+    if (va === 'center') return { ax: 0, ay: 0, tx: 0, ty: 12 };
+    if (va === 'bottom') return { ax: 0, ay: 38, tx: 0, ty: 42 };
+    return { ax: 0, ay: -34, tx: 0, ty: -17 };
+  }
+
+  /* Mirrors Xg(): absolute % positioning + translate(-50%,-50%) */
+  function placeLayer(el, x, y) {
+    el.style.left = (50 + x) + '%';
+    el.style.top = (50 + y) + '%';
+    el.style.transform = 'translate(-50%, -50%)';
+  }
+
+  var FRAME_SHAPES = ['storm-rock', 'blaze-crystal', 'frame3', 'venom', 'golden-halo', 'love-potion', 'neon-headphones', 'snow-globe'];
+
+  function shapeOf(v) {
+    var s = String(v || 'circle').toLowerCase().trim();
+    if (s === 'rounded' || s === 'hexagon' || s === 'diamond') return s;
+    if (FRAME_SHAPES.indexOf(s) !== -1) return s;
+    return 'circle';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Render                                                             */
+  /* ------------------------------------------------------------------ */
+  function render(alert) {
+    var configured = Math.max(1, Math.min(120, Number(alert.duration) || 5));
+    var scene = document.createElement('div');
+    scene.className = 'scene';
+
+    var finished = false;
+    var timerId = null;
+
+    function arm(seconds) {
+      if (finished) return;
+      if (timerId) clearTimeout(timerId);
+      var dur = Math.max(1, seconds);
+      timerId = setTimeout(finish, dur * 1000);
+    }
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+      if (timerId) clearTimeout(timerId);
+      scene.classList.add('out');
+      stopMedia();
+      setTimeout(function () {
+        if (scene.parentNode) scene.parentNode.removeChild(scene);
+        showing = false;
+        next();
+      }, 300);
+    }
+
+    var videoEl = null;
+    var audioEl = null;
+
+    function stopMedia() {
+      if (videoEl) { try { videoEl.pause(); videoEl.removeAttribute('src'); } catch (e) {} }
+      if (audioEl) { try { audioEl.pause(); audioEl.src = ''; } catch (e) {} }
+    }
+
+    /* ---- media (video / image) : full-bleed, cover ---- */
+    var videoUrl = alert.video_url || '';
+    var audioUrl = alert.audio_url || '';
+    var isImage = /\.(png|jpe?g|gif|webp|avif|svg|bmp|heic|heif|apng)(\?|#|$)/i.test(videoUrl);
+    var hasMedia = false;
+
+    if (videoUrl) {
+      hasMedia = true;
+      var media = document.createElement('div');
+      media.className = 'scene__media';
+
+      if (isImage) {
+        var img = document.createElement('img');
+        img.src = videoUrl;
+        img.alt = '';
+        img.onerror = function () {
+          if (media.parentNode) media.parentNode.removeChild(media);
+          hasMedia = false;
+        };
+        media.appendChild(img);
+        arm(configured);
+      } else {
+        videoEl = document.createElement('video');
+        videoEl.src = videoUrl;
+        videoEl.autoplay = true;
+        videoEl.playsInline = true;
+        videoEl.setAttribute('playsinline', '');
+        videoEl.setAttribute('webkit-playsinline', '');
+        videoEl.volume = clampVolume(alert.volume_level);
+        videoEl.preload = 'auto';
+
+        var started = false;
+        videoEl.onloadedmetadata = function () {
+          var vd = Number(videoEl.duration);
+          var total = (isFinite(vd) && vd > 0) ? Math.max(configured, vd + 0.35) : configured;
+          arm(total);
+        };
+        videoEl.onplaying = function () {
+          if (started) return;
+          started = true;
+          if (!timerId) arm(configured);
+        };
+        videoEl.onended = function () { finish(); };
+        videoEl.onerror = function () {
+          if (media.parentNode) media.parentNode.removeChild(media);
+          hasMedia = false;
+          videoEl = null;
+          if (!timerId) arm(configured);
+        };
+
+        var tryPlay = function () {
+          var p = videoEl.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(function () {
+              // autoplay with sound blocked -> retry muted
+              try { videoEl.muted = true; videoEl.play().catch(function () {}); } catch (e) {}
+            });
+          }
+        };
+        tryPlay();
+
+        media.appendChild(videoEl);
+        // safety net: if metadata never fires
+        setTimeout(function () { if (!timerId && !finished) arm(configured); }, 2500);
+      }
+
+      scene.appendChild(media);
+    } else {
+      arm(configured);
+    }
+
+    /* ---- optional audio track ---- */
+    if (audioUrl) {
+      try {
+        audioEl = new Audio(audioUrl);
+        audioEl.volume = clampVolume(alert.volume_level);
+        audioEl.play().catch(function () {});
+      } catch (e) {}
+    }
+
+    /* ---- avatar + text layers (same layout as the preview) ---- */
+    var pos = positions(alert);
+    var infoLayers = [];
+
+    var showAvatar = isOn(alert.overlay_show_avatar);
+    var showName = isOn(alert.overlay_show_name);
+    var showGift = isOn(alert.overlay_show_gift_image);
+
+    if (showAvatar) {
+      var size = Math.max(80, Math.min(300, Number(alert.avatar_size) || 150));
+      var shape = shapeOf(alert.avatar_shape);
+      var ring = safeColor(alert.border_color, '#ff0000');
+      var isFrame = FRAME_SHAPES.indexOf(shape) !== -1;
+      var wrapSize = isFrame ? Math.round(size * 1.2) : size;
+
+      var avatarLayer = document.createElement('div');
+      avatarLayer.className = 'layer avatar-layer';
+      placeLayer(avatarLayer, pos.ax, pos.ay);
+
+      var wrap = document.createElement('div');
+      wrap.className = 'avatar-wrap avatar-shape-' + shape + (isFrame ? ' avatar-frame-theme' : '');
+      wrap.style.width = wrapSize + 'px';
+      wrap.style.height = wrapSize + 'px';
+      wrap.style.setProperty('--ring', ring);
+
+      var inner = document.createElement('div');
+      inner.className = 'avatar-inner';
+      if (isFrame) {
+        inner.style.width = size + 'px';
+        inner.style.height = size + 'px';
+      }
+
+      if (alert.avatar) {
+        var av = document.createElement('img');
+        var rawSrc = String(alert.avatar || '');
+        var proxySrc = rawSrc;
+        if (/^https?:\/\//i.test(rawSrc) && rawSrc.indexOf('/proxy/avatar') === -1) {
+          proxySrc = '/proxy/avatar?url=' + encodeURIComponent(rawSrc);
+        }
+        var triedProxyNoCors = false;
+        var triedDirect = false;
+        av.referrerPolicy = 'no-referrer';
+        av.crossOrigin = 'anonymous';
+        av.src = proxySrc;
+        av.alt = '';
+        av.onerror = function () {
+          if (av.crossOrigin) { av.crossOrigin = null; av.referrerPolicy = 'no-referrer'; av.src = proxySrc; return; }
+          if (!triedProxyNoCors && proxySrc !== rawSrc) { triedProxyNoCors = true; av.referrerPolicy = 'no-referrer'; av.src = proxySrc + (proxySrc.indexOf('?') > -1 ? '&' : '?') + '_cb=' + Date.now(); return; }
+          if (!triedDirect && rawSrc && rawSrc !== proxySrc) { triedDirect = true; av.removeAttribute('crossOrigin'); av.referrerPolicy = 'no-referrer'; av.src = rawSrc; return; }
+          av.style.display = 'none';
+          if (!inner.querySelector('span.avatar-fallback')) {
+            var fb = document.createElement('span');
+            fb.className = 'avatar-fallback';
+            fb.style.cssText = 'font-size:38%;font-weight:800;color:#fff;line-height:1';
+            fb.textContent = String(alert.nickname || alert.uniqueId || '?').trim().charAt(0).toUpperCase() || '?';
+            inner.appendChild(fb);
+          }
+        };
+        av.onload = function () { var fb = inner.querySelector('span.avatar-fallback'); if (fb) fb.remove(); };
+        inner.appendChild(av);
+      } else {
+        var initial = document.createElement('span');
+        initial.textContent = String(alert.nickname || '?').trim().charAt(0).toUpperCase() || '?';
+        inner.appendChild(initial);
+      }
+
+      wrap.appendChild(inner);
+      if (isFrame) {
+        var frameImg = document.createElement('img');
+        frameImg.className = 'avatar-frame-img';
+        frameImg.alt = '';
+        frameImg.src = '/widgets/latest-events/_shared/frames-v2/' + shape + '.png';
+        wrap.appendChild(frameImg);
+      }
+      avatarLayer.appendChild(wrap);
+      scene.appendChild(avatarLayer);
+      infoLayers.push(avatarLayer);
+    }
+
+    var textLayer = document.createElement('div');
+    textLayer.className = 'layer text-layer';
+    placeLayer(textLayer, pos.tx, pos.ty);
+
+    var hasText = false;
+
+    if (showName && alert.nickname) {
+      var nameEl = document.createElement('div');
+      nameEl.className = 'scene__name';
+      nameEl.textContent = alert.nickname;
+      nameEl.style.color = safeColor(alert.name_color, '#ff0000');
+      nameEl.style.fontSize = Math.max(16, Math.min(48, Number(alert.name_font_size) || 28)) + 'px';
+      nameEl.style.fontFamily = alert.name_font_family || "'Thmanyah Sans', sans-serif";
+      textLayer.appendChild(nameEl);
+      hasText = true;
+    }
+
+    var msg = alert.message || '';
+    if (msg) {
+      var msgEl = document.createElement('div');
+      msgEl.className = 'scene__msg';
+      msgEl.textContent = msg;
+      msgEl.style.color = safeColor(alert.message_color, '#ffffff');
+      msgEl.style.fontSize = Math.max(14, Math.min(40, Number(alert.message_font_size) || 22)) + 'px';
+      msgEl.style.fontFamily = alert.message_font_family || "'Thmanyah Sans', sans-serif";
+      textLayer.appendChild(msgEl);
+      hasText = true;
+    }
+
+    if (showGift && (alert.gift_image_url || alert.gift_name || alert.type === 'gift')) {
+      var giftEl = document.createElement('div');
+      giftEl.className = 'scene__gift';
+      if (alert.gift_image_url) {
+        var gi = document.createElement('img');
+        gi.referrerPolicy = 'no-referrer';
+        gi.src = alert.gift_image_url;
+        gi.alt = '';
+        gi.onerror = function () { gi.style.display = 'none'; };
+        giftEl.appendChild(gi);
+      } else {
+        var em = document.createElement('span');
+        em.className = 'emoji';
+        em.textContent = '🎁';
+        giftEl.appendChild(em);
+      }
+      textLayer.appendChild(giftEl);
+      hasText = true;
+    }
+
+    if (hasText) {
+      scene.appendChild(textLayer);
+      infoLayers.push(textLayer);
+    }
+
+    stage.appendChild(scene);
+
+    if (SOUND) playDing(alert.volume_level);
+
+    /* optional delay before the info layers appear (video alerts) */
+    var infoDelay = Number(alert.info_delay_seconds) || 0;
+    if (infoDelay > 0 && hasMedia && infoLayers.length) {
+      infoLayers.forEach(function (el) { el.classList.add('is-hidden'); });
+      setTimeout(function () {
+        infoLayers.forEach(function (el) { el.classList.remove('is-hidden'); });
+      }, Math.min(60, infoDelay) * 1000);
+    }
+
+    scene.__finish = finish;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Sound                                                              */
+  /* ------------------------------------------------------------------ */
+  var audioCtx = null;
+  function playDing(volume) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var vol = clampVolume(volume) * 0.35;
+      var now = audioCtx.currentTime;
+      [880, 1320].forEach(function (freq, i) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0, now + i * 0.09);
+        gain.gain.linearRampToValueAtTime(vol, now + i * 0.09 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 0.5);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now + i * 0.09);
+        osc.stop(now + i * 0.09 + 0.55);
+      });
+    } catch (e) {}
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Message handling                                                   */
+  /* ------------------------------------------------------------------ */
+  function matchesScreen(data) {
+    if (data.screen == null || data.screen === '') return true;
+    return Number(data.screen) === SCREEN;
+  }
+
+  function handleMessage(msg) {
+    var d = msg.data || {};
+
+    /* Configured actions arrive as action_alert. The generic per-event
+       handlers below are only used in raw mode (?raw=1) so a single TikTok
+       event never shows two alerts. */
+    if (!RAW_EVENTS && RAW_ONLY_TYPES.indexOf(msg.type) !== -1) return;
+
+    switch (msg.type) {
+      case 'connected':
+        setStatus('screen ' + SCREEN + ' · online', true);
+        break;
+
+      case 'action_alert': {
+        if (!matchesScreen(d)) return;
+        if (d.uid && UID && String(d.uid) !== String(UID)) return;
+        var payload = d.payload || d;
+        enqueue(normalizeAlert(payload, d));
+        break;
+      }
+
+      case 'action_alert_clear':
+        if (!matchesScreen(d)) return;
+        clearAll();
+        break;
+
+      case 'gift_overlay_update':
+        enqueue(normalizeAlert({
+          type: 'gift',
+          nickname: (d.user && d.user.nickname) || '',
+          uniqueId: (d.user && d.user.uniqueId) || '',
+          avatar: (d.user && (d.user.avatar || d.user.profilePicture)) || '',
+          gift_name: d.gift && d.gift.name,
+          gift_coins: d.diamondCount || (d.gift && d.gift.diamondCount),
+          gift_image_url: d.gift && (d.gift.image || d.gift.imageUrl),
+          duration: 5
+        }, d));
+        break;
+
+      case 'follow_overlay_update':
+        enqueue(normalizeAlert({ type: 'follow', nickname: d.user && d.user.nickname, avatar: d.user && d.user.avatar, message: 'متابعة جديدة 🎉', duration: 4 }, d));
+        break;
+
+      case 'share_overlay_update':
+        enqueue(normalizeAlert({ type: 'share', nickname: d.user && d.user.nickname, avatar: d.user && d.user.avatar, message: 'شارك البث 🔁', duration: 4 }, d));
+        break;
+
+      case 'member_join_overlay_update':
+        enqueue(normalizeAlert({ type: 'join', nickname: d.user && d.user.nickname, avatar: d.user && d.user.avatar, message: 'انضم للبث 👋', duration: 4 }, d));
+        break;
+
+      case 'subscribe_overlay_update':
+        enqueue(normalizeAlert({ type: 'subscribe', nickname: d.user && d.user.nickname, avatar: d.user && d.user.avatar, message: 'اشتراك جديد ⭐', duration: 5 }, d));
+        break;
+
+      case 'like':
+        if (!d.mock && d.likeCount && Number(d.likeCount) < 5) return;
+        enqueue(normalizeAlert({
+          type: 'like',
+          nickname: d.user && d.user.nickname,
+          avatar: d.user && d.user.avatar,
+          message: 'أرسل ' + fmtCount(d.likeCount || 0) + ' إعجاب ❤️',
+          duration: 3
+        }, d));
+        break;
+
+      case 'chat':
+        if (!SHOW_CHAT) return;
+        enqueue(normalizeAlert({
+          type: 'chat',
+          nickname: d.user && d.user.nickname,
+          avatar: d.user && d.user.avatar,
+          message: d.comment || '',
+          duration: 4
+        }, d));
+        break;
+    }
+  }
+
+  function normalizeAlert(src, envelope) {
+    src = src || {};
+    return {
+      type: src.type || 'alert',
+      uid: src.uid || envelope.uid || UID,
+      screen: src.screen != null ? src.screen : envelope.screen,
+      nickname: src.nickname || src.uniqueId || '',
+      avatar: src.avatar || '',
+      message: src.message || '',
+      action_name: src.action_name || src.actionName || '',
+      gift_name: src.gift_name || src.giftName || '',
+      gift_coins: src.gift_coins || src.giftCoins || 0,
+      gift_image_url: src.gift_image_url || src.giftImageUrl || '',
+      video_url: src.video_url || src.videoUrl || '',
+      video_filename: src.video_filename || '',
+      audio_url: src.audio_url || '',
+      library_alert_id: src.library_alert_id || '',
+      action_types: Array.isArray(src.action_types) ? src.action_types : [],
+      duration: src.duration || 5,
+      info_delay_seconds: src.info_delay_seconds,
+      volume_level: src.volume_level,
+      avatar_size: src.avatar_size,
+      avatar_shape: src.avatar_shape,
+      border_color: src.border_color,
+      name_color: src.name_color,
+      message_color: src.message_color,
+      name_font_size: src.name_font_size,
+      message_font_size: src.message_font_size,
+      name_font_family: src.name_font_family,
+      message_font_family: src.message_font_family,
+      overlay_show_avatar: src.overlay_show_avatar,
+      overlay_show_name: src.overlay_show_name,
+      overlay_show_gift_image: src.overlay_show_gift_image,
+      overlay_vertical_align: src.overlay_vertical_align,
+      avatar_pos_x: src.avatar_pos_x,
+      avatar_pos_y: src.avatar_pos_y,
+      text_pos_x: src.text_pos_x,
+      text_pos_y: src.text_pos_y
+    };
+  }
+
+  function clearAll() {
+    queue.length = 0;
+    showing = false;
+    Array.prototype.slice.call(stage.querySelectorAll('.scene')).forEach(function (el) {
+      if (typeof el.__finish === 'function') {
+        try { el.__finish(); } catch (e) {}
+      }
+      if (el.parentNode) el.parentNode.removeChild(el);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Boot                                                               */
+  /* ------------------------------------------------------------------ */
+  setStatus('screen ' + SCREEN + ' · connecting…', false);
+  connect();
+
+  window.addEventListener('message', function (e) {
+    var m = e && e.data;
+    if (!m) return;
+    if (m.type === 'action_alert' || m.type === 'actions_overlay_preview') {
+      var payload = m.payload || m.data || m;
+      enqueue(normalizeAlert(payload, m));
+    } else if (m.type === 'action_alert_clear') {
+      clearAll();
+    }
+  });
+})();
+</script>
+</body>
+</html>
