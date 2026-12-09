@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <script>
+    /* KurdOverlay: the bundled edge-WS client defaults to ws://localhost:8090/ws,
+       but the live node backend (and its WebSocket) runs on port 8091. */
+    (function () {
+      var Native = window.WebSocket;
+      if (!Native || Native.__kurdPatched) return;
+      function Patched(url, protocols) {
+        try { url = String(url).replace(':8090/ws', ':8091/ws'); } catch (e) {}
+        return protocols === undefined ? new Native(url) : new Native(url, protocols);
+      }
+      Patched.prototype = Native.prototype;
+      ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED'].forEach(function (k) { Patched[k] = Native[k]; });
+      Patched.__kurdPatched = true;
+      window.WebSocket = Patched;
+    })();
+
+    /* KurdOverlay: the widget waits for every gift image to finish
+       HTMLImageElement.decode() before it draws the grid. In a background
+       tab, a hidden OBS scene or an occluded window the decoder is
+       throttled and decode() can stay pending forever, leaving an empty
+       gallery. Race it against a short timer so drawing never stalls. */
+    (function () {
+      var proto = window.HTMLImageElement && window.HTMLImageElement.prototype;
+      if (!proto || typeof proto.decode !== 'function' || proto.decode.__kurdRace) return;
+      var original = proto.decode;
+      function racedDecode() {
+        var img = this, args = arguments;
+        return new Promise(function (resolve, reject) {
+          var settled = false;
+          var timer = setTimeout(function () {
+            if (settled) return;
+            settled = true;
+            resolve();
+          }, 900);
+          var done = function (fn) {
+            return function (value) {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              fn(value);
+            };
+          };
+          original.apply(img, args).then(done(resolve), done(reject));
+        });
+      }
+      racedDecode.__kurdRace = true;
+      proto.decode = racedDecode;
+    })();
+  </script>
+  <meta name="copyright" content="(c) TikOverlay — https://tikoverlay.live — All rights reserved">
+  <meta name="robots" content="noindex, nofollow, noai, noimageai">
+  <meta name="ai-content-policy" content="no-reproduction; see https://tikoverlay.live/license.txt">
+  <script src="/assets/b/61463464e44e3e7d.js"></script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/assets/img/ko-logo-flat.svg?v=20261117k" type="image/svg+xml">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Gift Gallery · TikOverlay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <main class="t0" id="app" aria-live="polite">
+    <div class="tj" id="toastSlot"></div>
+    <header class="t5">
+      <span class="td">Gift Gallery</span>
+      <span class="ta"><b id="doneEl">0</b><i>/</i><span id="totalEl">0</span></span>
+    </header>
+    <div class="tc" id="stageEl"></div>
+    <div class="t4" id="dotsEl" aria-hidden="true"></div>
+    <p class="t8" id="msgEl" hidden></p>
+  </main>
+  <script src="/assets/b/dfbdf388e521a57f.js"></script>
+  <script src="/assets/b/9160f63f8e787e64.js"></script>
+  <script src="/assets/b/6cd0567b04a89aa6.js"></script>
+  <script src="/assets/b/2668815a0cf30c15.js"></script>
+</body>
+</html>
