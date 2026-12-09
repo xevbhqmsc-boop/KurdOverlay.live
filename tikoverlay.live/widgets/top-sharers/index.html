@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/assets/img/ko-logo-flat.svg?v=20261117k" type="image/svg+xml">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>KurdOverlay Top Sharers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
+    
+    <style>
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            overflow: hidden;
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Cairo', Arial, sans-serif;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: transparent;
+        }
+
+        #theme-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        /* Loading Indicator */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-size: 1.5rem;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Container - سيتم ملؤه ديناميكياً -->
+    <div id="theme-container">
+        <div class="loading">Loading...</div>
+    </div>
+
+    <!-- Socket.IO -->
+    <script src="/assets/b/8c386c8dbec5a57f.js"></script>
+    <script src="/assets/b/28b98888f9aaae4a.js"></script>
+    <!-- Debug Configuration -->
+    <script src="/assets/b/aa9c4c6deef9b265.js"></script>
+    
+    <!-- Unified Theme System -->
+    <script src="/assets/b/3e676369681a88e4.js"></script>
+    <script src="/assets/b/c45fba52a88d8c5b.js"></script>
+<script src="/assets/b/f3e7e65150411c22.js"></script>
+    
+    <!-- Main Widget Script -->
+    <script type="text/javascript" charset="UTF-8">
+        /**
+         * KurdOverlay Top Sharers Widget - New Theme System
+         */
+
+        // Auto-detect environment
+        const hostname = window.location.hostname;
+        const isLocal = hostname === 'localhost' || hostname === '127.0.0.1';
+        const API_URL = window.ENV_CONFIG?.API_URL || (isLocal ? 'http://localhost:3000' : 'https://api.tikoverlay.live');
+        const EDGE_WS_URL = window.ENV_CONFIG?.EDGE_WS_URL || 'ws://' + (window.location.hostname || 'localhost') + ':8091/ws';
+        
+        // Get parameters
+        const params = new URLSearchParams(window.location.search);
+        const userId = params.get('uid');
+        const isSettingsPreview = params.get('settings_preview') === '1';
+        const isMock = params.get('mock') === '1' && isSettingsPreview;
+        const uuidV4LikeRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+        const hasInvalidUid = !isMock && !uuidV4LikeRegex.test(String(userId || '').trim());
+
+        // State variables
+        let isInitialized = false;
+        let socket;
+        let latestData = []; // 🔥 Store latest data to persist through theme changes
+
+        function isDashboardPreviewFrame() {
+            try { return window.parent !== window; } catch { return false; }
+        }
+
+        function getPreviewRankCap() {
+            const theme =
+                window.ThemeLoader?.getCurrentTheme?.() ||
+                window.ThemeLoader?.getFetchedSettings?.()?.theme ||
+                'classic';
+            if (window.ThemeLoader?.getThemeMaxVisibleRanks) {
+                return window.ThemeLoader.getThemeMaxVisibleRanks(theme);
+            }
+            return theme === 'default' ? 20 : 10;
+        }
+
+        function getPreviewPlaceholderUsers(count) {
+            const cap = getPreviewRankCap();
+            const max = Math.max(1, Math.min(cap, Number(count) || cap));
+            const avatars = ['avatar1.png?v=20261117avatar', 'avatar2.png?v=20261117avatar', 'avatar3.png?v=20261117avatar'];
+            return Array.from({ length: max }, (_, i) => ({
+                placeholder: true,
+                uniqueId: `__preview_${i + 1}`,
+                nickname: '---',
+                score: 0,
+                avatar: `/assets/img/${avatars[i % avatars.length]}`,
+            }));
+        }
+
+        function removeEmptyStateHint() {
+            document.getElementById('top-empty-hint')?.remove();
+        }
+
+        function renderEmptyState() {
+            if (window.ThemeLoader && typeof window.ThemeLoader.update === 'function') {
+                window.ThemeLoader.update([]);
+            }
+            const c = document.getElementById('theme-container');
+            if (!c || document.getElementById('top-empty-hint')) return;
+            const el = document.createElement('div');
+            el.id = 'top-empty-hint';
+            el.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:1.05rem;font-weight:700;color:rgba(255,255,255,.55);pointer-events:none;z-index:5;';
+            el.textContent = 'بانتظار الأحداث الحقيقية...';
+            c.appendChild(el);
+        }
+
+        // Switching a theme replaces the container's innerHTML, which removes the
+        // hint. Watch the container so an empty leaderboard never shows as a blank
+        // screen while waiting for real events.
+        let emptyHintObserver = null;
+        function installEmptyStateObserver() {
+            const c = document.getElementById('theme-container');
+            if (!c || emptyHintObserver || typeof MutationObserver === 'undefined') return;
+            emptyHintObserver = new MutationObserver(() => {
+                if (latestData && latestData.length > 0) return;
+                if (document.getElementById('top-empty-hint')) return;
+                renderEmptyState();
+            });
+            emptyHintObserver.observe(c, { childList: true });
+        }
+
+        function renderPreviewPlaceholdersIfNeeded(visibleRanks) {
+            if (!isInitialized) return;
+            if (latestData && latestData.length > 0) return;
+            renderEmptyState();
+        }
+
+        console.log('🎨 [TopSharers] Starting with userId:', userId, '| Mock:', isMock);
+
+        function showInvalidLinkError() {
+            document.getElementById('theme-container').innerHTML =
+                '<div class="loading" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:1.35rem;font-weight:800;text-align:center;padding:24px;"><img src="/assets/img/ko-logo-flat.svg?v=20261117k" alt="KurdOverlay" style="width:170px;max-width:60vw;" /><div style="color:#ff0000;">الرابط خطأ<br/>تاكد من نسخ الرابط بشكل صحيح</div></div>';
+        }
+
+        /**
+         * Initialize Theme System
+         */
+        async function initializeThemeSystem() {
+            if (hasInvalidUid && userId) {
+                showInvalidLinkError();
+                return;
+            }
+            if (hasInvalidUid && !userId && !isMock) {
+                removeEmptyStateHint();
+                document.getElementById('theme-container').innerHTML =
+                    '<div class="loading" style="flex-direction:column;gap:6px;font-size:1.1rem;font-weight:700;color:rgba(255,255,255,.6);text-align:center;padding:24px;"><div>بانتظار ربط معرف البث</div><div style="font-size:.9rem;color:rgba(255,255,255,.4);font-weight:600;">أضف uid= إلى رابط الويدجت</div></div>';
+                return;
+            }
+            try {
+                const container = document.getElementById('theme-container');
+                
+                // Initialize theme loader with widget type
+                await window.ThemeLoader.initialize(userId, container, 'top_sharers');
+                
+                console.log('✅ [TopSharers] Theme system initialized');
+                isInitialized = true;
+                installEmptyStateObserver();
+
+                // Start socket connection if not mock
+                if (!isMock) {
+                    await loadInitialData();
+                    connectSocket();
+                } else {
+                    // Mock mode - show demo data
+                    console.log('🎭 [TopSharers] Running in Mock Mode');
+                    startMockMode();
+                }
+            } catch (error) {
+                console.error('❌ [TopSharers] Failed to initialize theme system:', error);
+                document.getElementById('theme-container').innerHTML = 
+                    '<div class="loading">Error loading theme</div>';
+            }
+        }
+
+        /**
+         * Load initial snapshot from API (Redis room_data hash via /api/widget/initial-data).
+         */
+        async function loadInitialData() {
+            try {
+                if (!userId) {
+                    console.warn('⚠️ [TopSharers] No userId available for initial data load');
+                    return;
+                }
+                
+                console.log('📊 [TopSharers] Loading initial data from server...');
+                
+                const response = await fetch(`${API_URL}/api/widget/initial-data/${userId}/top_sharers`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    console.warn('⚠️ [TopSharers] Failed to load initial data:', response.status, response.statusText);
+                    renderPreviewPlaceholdersIfNeeded();
+                    return;
+                }
+                
+                const result = await response.json();
+                
+                if (result.success && result.data && result.data.length > 0) {
+                    console.log('✅ [TopSharers] Initial data loaded:', result.data.length, 'users');
+                    
+                    // Update display immediately with current data
+                    updateTopSharers(result.data);
+                    
+                    console.log('🎯 [TopSharers] Widget now showing current data immediately!');
+                } else if (result.success && result.data && result.data.length === 0 && result.hasActiveSession) {
+                    console.log('ℹ️ [TopSharers] Active session but no data yet (new stream or reset)');
+                    renderPreviewPlaceholdersIfNeeded();
+                } else {
+                    console.log('ℹ️ [TopSharers] No active session or data available');
+                    renderPreviewPlaceholdersIfNeeded();
+                }
+                
+            } catch (error) {
+                console.error('❌ [TopSharers] Error loading initial data:', error);
+                renderPreviewPlaceholdersIfNeeded();
+            }
+        }
+
+        function connectSocket() {
+            if (!userId || typeof createEdgeWsClient !== 'function') return;
+            console.log('🔌 [TopSharers] Connecting to Edge WS...');
+            socket = createEdgeWsClient({
+                streamerId: userId,
+                url: EDGE_WS_URL,
+                reconnection: true,
+                reconnectionDelay: 1000,
+                reconnectionDelayMax: 5000,
+            });
+
+            socket.on('connected', () => {
+                console.log('✅ [TopSharers] Subscribed on Edge');
+            });
+
+            // استقبال Top Sharers
+            socket.on('top_sharers_update', (data) => {
+                if (data && data.top10) {
+                    console.log('📊 [TopSharers] Received Top 10:', data.top10.length, 'users');
+                    updateTopSharers(data.top10);
+                }
+            });
+
+            // Fallback: استقبال عبر 'event' channel
+            socket.on('event', (eventData) => {
+                if (eventData.type === 'top_sharers_update' && eventData.data && eventData.data.top10) {
+                    console.log('📊 [TopSharers] Received Top 10 via event:', eventData.data.top10.length, 'users');
+                    updateTopSharers(eventData.data.top10);
+                }
+            });
+
+            // استقبال تغيير الثيم
+            socket.on('theme_changed', async (data) => {
+                console.log('🎨 [TopSharers] Theme changed event received:', data);
+                if (data.theme) {
+                    const visibleRanks = data.visibleRanks || 10;
+                    const direction = data.direction || 'rtl';
+                    console.log('🔄 [TopSharers] Switching to theme:', data.theme, 'with visibleRanks:', visibleRanks, 'direction:', direction);
+                    const palette =
+                        Object.prototype.hasOwnProperty.call(data, 'classicColors') ? data.classicColors ?? null : undefined;
+                    const cyberPal =
+                        Object.prototype.hasOwnProperty.call(data, 'cyberColors') ? data.cyberColors ?? null : undefined;
+                    const trPal =
+                        Object.prototype.hasOwnProperty.call(data, 'topRankersColors')
+                            ? data.topRankersColors ?? null
+                            : undefined;
+                    const nsPal =
+                        Object.prototype.hasOwnProperty.call(data, 'neonShardsColors')
+                            ? data.neonShardsColors ?? null
+                            : undefined;
+                    const defaultPal =
+                        Object.prototype.hasOwnProperty.call(data, 'defaultColors')
+                            ? data.defaultColors ?? null
+                            : undefined;
+                    const rcPal =
+                        Object.prototype.hasOwnProperty.call(data, 'rainbowCloudsColors')
+                            ? data.rainbowCloudsColors ?? null
+                            : undefined;
+                    const faPal =
+                        Object.prototype.hasOwnProperty.call(data, 'farashatColors')
+                            ? data.farashatColors ?? null
+                            : undefined;
+                    await window.ThemeLoader.switchTheme(data.theme, visibleRanks, direction, palette, cyberPal, trPal, nsPal, defaultPal, rcPal, faPal);
+                    
+                    // 🔥 Re-render latest data after theme switch
+                    if (latestData && latestData.length > 0) {
+                        console.log('♻️ [TopSharers] Re-rendering data after theme change:', latestData.length, 'users');
+                        window.ThemeLoader.update(latestData);
+                    } else {
+                        renderPreviewPlaceholdersIfNeeded(visibleRanks);
+                    }
+                }
+            });
+
+            // استقبال حدث إعادة تعيين المراكز
+            socket.on('top_sharers_reset', (data) => {
+                console.log('🔄 [TopSharers] Reset event received:', data);
+                
+                // 🔥 Clear stored data
+                latestData = [];
+                
+                // تصفير العرض - إرسال مصفوفة فارغة
+                if (window.ThemeLoader && window.ThemeLoader.update) {
+                    const emptyData = [];
+                    window.ThemeLoader.update(emptyData);
+                    console.log('✅ [TopSharers] Display reset to empty state');
+                }
+            });
+
+            socket.on('disconnect', (reason) => {
+                console.log('❌ [TopSharers] Disconnected:', reason);
+            });
+
+            socket.on('reconnect', (attemptNumber) => {
+                console.log('✅ [TopSharers] Reconnected after', attemptNumber, 'attempts');
+                
+                // 🔥 CRITICAL FIX: Load initial data after reconnection too
+                loadInitialData();
+            });
+
+            socket.on('error', (error) => {
+                console.error('❌ [TopSharers] Socket error:', error);
+            });
+        }
+
+        /**
+         * Update Top Sharers Display
+         */
+        function updateTopSharers(users) {
+            if (!isInitialized) {
+                console.warn('⚠️ [TopSharers] Theme system not initialized yet');
+                return;
+            }
+
+            if (!Array.isArray(users)) {
+                console.warn('⚠️ [TopSharers] Invalid users data:', users);
+                return;
+            }
+
+            // 🔥 Store latest data for theme changes
+            latestData = users;
+            removeEmptyStateHint();
+
+            // Update theme renderer
+            window.ThemeLoader.update(users);
+        }
+
+        function buildSettingsPreviewMockUsers(count) {
+            const base = [
+                { nickname: 'أحمد محمد', score: 9850 },
+                { nickname: 'فاطمة علي', score: 8720 },
+                { nickname: 'محمد سالم', score: 7640 },
+                { nickname: 'نورا حسن', score: 6580 },
+                { nickname: 'خالد يوسف', score: 5420 },
+                { nickname: 'سارة أحمد', score: 4310 },
+                { nickname: 'عمر كريم', score: 3890 },
+                { nickname: 'ليلى سعيد', score: 3210 },
+                { nickname: 'يوسف محمود', score: 2750 },
+                { nickname: 'مريم عثمان', score: 2280 },
+                { nickname: 'راشد ناصر', score: 1940 },
+                { nickname: 'هند سالم', score: 1620 },
+                { nickname: 'طارق فهد', score: 1380 },
+                { nickname: 'ريم عبدالله', score: 1150 },
+                { nickname: 'بدر سلطان', score: 980 },
+                { nickname: 'دانة وليد', score: 820 },
+                { nickname: 'فيصل حمد', score: 690 },
+                { nickname: 'لمى زياد', score: 540 },
+                { nickname: 'سعد ماجد', score: 410 },
+                { nickname: 'جنى عادل', score: 290 },
+            ];
+            const avatars = ['avatar1.png?v=20261117avatar', 'avatar2.png?v=20261117avatar', 'avatar3.png?v=20261117avatar'];
+            const max = Math.max(1, Math.min(20, Number(count) || 10));
+            return Array.from({ length: max }, (_, i) => {
+                const seed = base[i] || { nickname: `لاعب ${i + 1}`, score: Math.max(100, 250 - i * 12) };
+                return {
+                    nickname: seed.nickname,
+                    score: seed.score,
+                    avatar: `/assets/img/${avatars[i % avatars.length]}`,
+                };
+            });
+        }
+
+        function ensureSettingsPreviewMockUsers(visibleRanks) {
+            const cap = getPreviewRankCap();
+            const ranks = Math.max(1, Math.min(cap, Number(visibleRanks) || cap));
+            if (!latestData || latestData.length !== ranks) {
+                latestData = buildSettingsPreviewMockUsers(ranks);
+            }
+            return latestData;
+        }
+
+        function startSettingsPreviewMockMode() {
+            const cap = getPreviewRankCap();
+            latestData = buildSettingsPreviewMockUsers(cap);
+            updateTopSharers(latestData);
+            console.log('🎭 [TopSharers] Settings preview mock (static theme + demo data)');
+        }
+
+        /**
+         * Mock Mode - للتجربة فقط مع التبديل التلقائي بين الثيمات
+         */
+        function startMockMode() {
+            if (isSettingsPreview) {
+                startSettingsPreviewMockMode();
+                return;
+            }
+
+            const mockUsers = [
+                { nickname: 'Champion', score: 2850, avatar: '/assets/img/avatar1.png?v=20261117avatar' },
+                { nickname: 'Silver Master', score: 2150, avatar: '/assets/img/avatar2.png?v=20261117avatar' },
+                { nickname: 'Bronze Pro', score: 1890, avatar: '/assets/img/avatar3.png?v=20261117avatar' },
+                { nickname: 'Player 4', score: 1500, avatar: '/assets/img/avatar1.png?v=20261117avatar' },
+                { nickname: 'Player 5', score: 1200, avatar: '/assets/img/avatar2.png?v=20261117avatar' },
+                { nickname: 'Player 6', score: 1000, avatar: '/assets/img/avatar3.png?v=20261117avatar' },
+                { nickname: 'Player 7', score: 850, avatar: '/assets/img/avatar1.png?v=20261117avatar' },
+                { nickname: 'Player 8', score: 700, avatar: '/assets/img/avatar2.png?v=20261117avatar' },
+                { nickname: 'Player 9', score: 550, avatar: '/assets/img/avatar3.png?v=20261117avatar' },
+                { nickname: 'Player 10', score: 400, avatar: '/assets/img/avatar1.png?v=20261117avatar' }
+            ];
+
+            // تحديث مباشر
+            updateTopSharers(mockUsers);
+
+            // 🎨 تفعيل نظام التبديل التلقائي بين الثيمات
+            const themes = ['taif', 'classic', 'cyber-blade', 'top-rankers', 'fawanis', 'rose', 'rose-podium', 'rainbow-clouds', 'skulls', 'farashat', 'neon-shards'];
+            let currentThemeIndex = 0;
+            
+            console.log('🎭 [TopSharers] Auto theme rotation enabled - switching every 4 seconds (mock)');
+
+            // التبديل بين الثيمات كل 10 ثواني مع fade effect
+            setInterval(async () => {
+                currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+                const nextTheme = themes[currentThemeIndex];
+                
+                console.log(`🔄 [TopSharers] Auto switching to theme: ${nextTheme} (${currentThemeIndex + 1}/${themes.length})`);
+                
+                // تطبيق fade out
+                const container = document.getElementById('theme-container');
+                if (container) {
+                    container.style.transition = 'opacity 0.5s ease-in-out';
+                    container.style.opacity = '0';
+                    
+                    // الانتظار حتى ينتهي التأثير
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+                
+                // تبديل الثيم
+                const visibleRanks =
+                    (nextTheme === 'rose-podium' || nextTheme === 'rainbow-clouds') ? 5 :
+                    (nextTheme === 'top-rankers' || nextTheme === 'fawanis' || nextTheme === 'rose' || nextTheme === 'skulls' || nextTheme === 'farashat' || nextTheme === 'taif') ? 5 : 10;
+                await window.ThemeLoader.switchTheme(nextTheme, visibleRanks, 'rtl');
+                
+                // إعادة رسم البيانات
+                updateTopSharers(mockUsers);
+                
+                // تطبيق fade in
+                if (container) {
+                    container.style.opacity = '1';
+                }
+            }, 4000); // وضع mock: تبديل أسرع للمعاينة
+
+            // تحديث الأرقام كل 5 ثواني (بدون تبديل الثيم)
+            setInterval(() => {
+                const updatedUsers = mockUsers.map(user => ({
+                    ...user,
+                    score: user.score + Math.floor(Math.random() * 50)
+                }));
+                updateTopSharers(updatedUsers);
+            }, 5000);
+        }
+
+        // Start the application
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeThemeSystem);
+        } else {
+            initializeThemeSystem();
+        }
+
+        /**
+         * استقبال رسائل preview من Dashboard
+         */
+        window.addEventListener('message', (event) => {
+            const d = event.data;
+            if (!d || !d.type) return;
+
+            if (d.type === 'top_sharers_reset' || d.type === 'reset_top_sharers' || d.type === 'widget_reset') {
+                latestData = [];
+                if (window.ThemeLoader && window.ThemeLoader.update) {
+                    window.ThemeLoader.update([]);
+                }
+                renderEmptyState();
+                return;
+            }
+
+            if (d.type === 'preview_visible_ranks') {
+                const previewRanks = d.visibleRanks;
+                if (previewRanks >= 1 && previewRanks <= 50) {
+                    if (window.ThemeLoader && window.ThemeLoader.setVisibleRanks) {
+                        window.ThemeLoader.setVisibleRanks(previewRanks);
+                    }
+                }
+                return;
+            }
+
+            /** Dashboard optimistic save: full theme + ranks + direction (no refetch) */
+            if (d.type === 'preview_theme_settings' && d.theme) {
+                (async () => {
+                    try {
+                        const ranks = Number(d.visibleRanks) || 10;
+                        const dir = d.direction === 'ltr' ? 'ltr' : 'rtl';
+                        const palette =
+                            Object.prototype.hasOwnProperty.call(d, 'classicColors')
+                                ? d.classicColors ?? null
+                                : undefined;
+                        const cyberPal =
+                            Object.prototype.hasOwnProperty.call(d, 'cyberColors')
+                                ? d.cyberColors ?? null
+                                : undefined;
+                        const trPal =
+                            Object.prototype.hasOwnProperty.call(d, 'topRankersColors')
+                                ? d.topRankersColors ?? null
+                                : undefined;
+                        const nsPal =
+                            Object.prototype.hasOwnProperty.call(d, 'neonShardsColors')
+                                ? d.neonShardsColors ?? null
+                                : undefined;
+                        const defaultPal =
+                            Object.prototype.hasOwnProperty.call(d, 'defaultColors')
+                                ? d.defaultColors ?? null
+                                : undefined;
+                        const rcPal =
+                            Object.prototype.hasOwnProperty.call(d, 'rainbowCloudsColors')
+                                ? d.rainbowCloudsColors ?? null
+                                : undefined;
+                        const faPal =
+                            Object.prototype.hasOwnProperty.call(d, 'farashatColors')
+                                ? d.farashatColors ?? null
+                                : undefined;
+                        await window.ThemeLoader.switchTheme(d.theme, ranks, dir, palette, cyberPal, trPal, nsPal, defaultPal, rcPal, faPal);
+                        if (isSettingsPreview) {
+                            const users = ensureSettingsPreviewMockUsers(ranks);
+                            window.ThemeLoader.update(users);
+                        } else if (latestData && latestData.length > 0) {
+                            window.ThemeLoader.update(latestData);
+                        } else {
+                            renderPreviewPlaceholdersIfNeeded(ranks);
+                        }
+                    } catch (e) {
+                        console.warn('[TopSharers] preview_theme_settings failed:', e);
+                    }
+                })();
+            }
+        });
+    </script>
+</body>
+</html>
