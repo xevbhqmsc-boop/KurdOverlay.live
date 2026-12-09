@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="/assets/img/ko-logo-flat.svg?v=20261117k" type="image/svg+xml">
+<title>Taif Top Gifter</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    width: 900px;
+    height: 800px;
+    background: transparent !important;
+    overflow: hidden;
+    font-family: 'Montserrat', 'Tajawal', sans-serif;
+    color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+}
+
+.leaderboard-widget {
+    position: absolute;
+    top: 60px;
+    left: 50px;
+    width: 700px;
+    height: 560px;
+    display: block;
+    background: transparent;
+}
+
+.gift-row {
+    position: absolute;
+    width: 100%;
+    height: 76px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    transition: transform .6s cubic-bezier(.34,1.56,.64,1), opacity .4s ease;
+    will-change: transform, opacity;
+    opacity: 0;
+}
+
+.gift-row.is-visible { opacity: 1; transform: translateY(0); }
+
+.video-bg-container {
+    position: absolute;
+    top: var(--video-y, -18px);
+    left: var(--video-x, 48px);
+    width: var(--video-w, 560px);
+    height: var(--video-h, 112px);
+    z-index: 8;
+    pointer-events: none;
+    overflow: visible;
+    border-radius: 0;
+}
+
+.video-bg {
+    position: relative;
+    z-index: 8;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    object-position: center;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    animation: rainbowShift 10s linear infinite;
+}
+
+.rank-number-box {
+    position: absolute;
+    left: var(--rank-x, 60px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 12;
+    width: 42px;
+    height: 76px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.rank-number-text {
+    font-size: 28px;
+    font-weight: 900;
+    font-style: italic;
+    text-shadow: 0 2px 4px rgba(0,0,0,.9);
+}
+
+.avatar-stage-side {
+    position: absolute;
+    left: var(--avatar-x, 88px);
+    top: var(--avatar-y, 38px);
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    width: var(--avatar-stage, 84px);
+    height: var(--avatar-stage, 84px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.avatar-frame-box {
+    position: relative;
+    width: var(--avatar-size, 70px);
+    height: var(--avatar-size, 70px);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: inset 0 0 5px rgba(0,0,0,.8);
+    background-color: #111;
+}
+
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    clip-path: circle(50%);
+}
+
+.center-username-side {
+    position: absolute;
+    left: var(--name-x, 130px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 12;
+    width: var(--name-w, 250px);
+    overflow: hidden;
+    text-align: left;
+    direction: ltr;
+}
+
+.rank-1 { height: 300px; --rank-x: 140px; --video-x: 44px; --video-y: 0px; --video-w: 580px; --video-h: 300px; --avatar-x: 220px; --avatar-y: 38px; --avatar-size: 90px; --avatar-stage: 150px; --name-x: 245px; --name-w: 220px; --score-x: 410px; }
+
+.rank-1 .center-username-side,
+.rank-1 .right-score-side {
+    top: calc(50% + 87px);
+    animation: rankOneTextLoop 6s ease-in-out infinite;
+}
+
+.username-text {
+    font-size: 20px;
+    font-weight: 700;
+    color: #f8f2f2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 2px 4px rgba(19,15,15,.9);
+    letter-spacing: .3px;
+}
+
+.right-score-side {
+    position: absolute;
+    left: var(--score-x, 535px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 12;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 120px;
+}
+
+.score-text {
+    font-size: 22px;
+    font-weight: 900;
+    color: #ffd700;
+    text-shadow: 0 2px 5px rgba(0,0,0,.9), 0 0 4px rgba(255,215,0,.3);
+}
+
+.coin-icon {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 6px rgba(12,12,12,.75));
+    transform-origin: center;
+    animation: coinTwist 3.5s ease-in-out infinite;
+}
+
+@keyframes coinTwist {
+    0%, 100% { transform: scale(1.05) rotate(-4deg); }
+    50%      { transform: scale(1.18) rotate(4deg); }
+}
+
+@keyframes rainbowShift {
+    0%   { filter: hue-rotate(0deg)   saturate(1.05); }
+    100% { filter: hue-rotate(360deg) saturate(1.05); }
+}
+
+@keyframes rankOneTextLoop {
+    0%, 20%  { opacity: 0; transform: translate(18px, -50%); }
+    25%      { opacity: 1; transform: translate(0, -50%); }
+    88%      { opacity: 1; transform: translate(0, -50%); }
+    93%, 100%{ opacity: 0; transform: translate(-18px, -50%); }
+}
+
+body.reversed { transform: scaleX(-1); }
+body.reversed .rank-number-text,
+body.reversed .username-text,
+body.reversed .score-text {
+    transform: scaleX(-1);
+    display: inline-block;
+}
+</style>
+</head>
+<body>
+<div class="leaderboard-widget" id="leaderboard"></div>
+
+<script src="/assets/b/8c386c8dbec5a57f.js"></script>
+<script>
+(() => {
+    'use strict';
+
+    const params = new URLSearchParams(location.search);
+    const isMock = params.get('mock') === '1';
+    const container = document.getElementById('leaderboard');
+
+    const TAIF_VIDEOS = {
+        1: '/widgets/_shared/themes/taif/1.webm',
+        2: '/widgets/_shared/themes/taif/2.webm',
+        3: '/widgets/_shared/themes/taif/3.webm',
+        4: '/widgets/_shared/themes/taif/4.webm',
+        5: '/widgets/_shared/themes/taif/5.webm'
+    };
+    const COIN_ICON = '/widgets/_shared/themes/taif/Get-Coins.png';
+
+    let gifters = [];
+
+    function proxyAvatar(url) {
+        if (!url) return '';
+        url = String(url);
+        if (url.indexOf('tiktokcdn') >= 0 || url.indexOf('byteimg') >= 0) {
+            return '/proxy/avatar?url=' + encodeURIComponent(url);
+        }
+        return url;
+    }
+
+    function formatScore(num) {
+        num = Number(num) || 0;
+        if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+        if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+        return String(num);
+    }
+
+    function buildRow(rank) {
+        const row = document.createElement('div');
+        row.className = 'gift-row rank-' + rank;
+        row.innerHTML =
+            '<div class="video-bg-container">' +
+                '<video class="video-bg" autoplay loop muted playsinline></video>' +
+            '</div>' +
+            '<div class="rank-number-box"><span class="rank-number-text">' + rank + '</span></div>' +
+            '<div class="avatar-stage-side"><div class="avatar-frame-box">' +
+                '<img class="avatar-img" alt="" referrerpolicy="no-referrer">' +
+            '</div></div>' +
+            '<div class="center-username-side"><span class="username-text"></span></div>' +
+            '<div class="right-score-side">' +
+                '<span class="score-text"></span>' +
+                '<img class="coin-icon" alt="" src="' + COIN_ICON + '" onerror="this.style.display=\'none\'">' +
+            '</div>';
+        const video = row.querySelector('.video-bg');
+        const src = TAIF_VIDEOS[rank];
+        if (src) { video.src = src; }
+        else { video.style.display = 'none'; }
+        return row;
+    }
+
+    function render() {
+        const top = gifters.slice(0, 1);
+        top.forEach((g, i) => {
+            const rank = i + 1;
+            let row = container.querySelector('.gift-row.rank-' + rank);
+            if (!row) {
+                row = buildRow(rank);
+                container.appendChild(row);
+            }
+            const img = row.querySelector('.avatar-img');
+            const avatar = proxyAvatar(g.avatar);
+            if (avatar) { img.src = avatar; img.style.display = ''; }
+            else { img.removeAttribute('src'); img.style.display = 'none'; }
+
+            row.querySelector('.username-text').textContent = g.nickname || g.uniqueId || '—';
+            row.querySelector('.score-text').textContent = formatScore(g.score);
+            row.style.top = '0px';
+            row.classList.add('is-visible');
+        });
+
+        Array.from(container.children).forEach((child) => {
+            if (!child.classList.contains('is-visible')) child.remove();
+        });
+    }
+
+    function clear() {
+        container.innerHTML = '';
+        gifters = [];
+    }
+
+    function applyList(list) {
+        if (!Array.isArray(list) || !list.length) return;
+        gifters = list
+            .map((u) => ({
+                id: u.uniqueId || u.userId || u.nickname,
+                nickname: u.nickname || u.uniqueId || '—',
+                avatar: u.avatar || u.avatarUrl || u.profilePictureUrl || '',
+                score: Number(u.score != null ? u.score : (u.coinCount != null ? u.coinCount : (u.diamondCount || 0))) || 0
+            }))
+            .filter((u) => u.id);
+        gifters.sort((a, b) => b.score - a.score);
+        render();
+    }
+
+    function addGift(user, diamonds, avatar) {
+        if (!user) return;
+        const id = user.uniqueId || user.userId || user.nickname;
+        if (!id) return;
+        let g = gifters.find((x) => x.id === id);
+        if (g) {
+            g.score += diamonds;
+            if (avatar) g.avatar = avatar;
+        } else {
+            g = {
+                id: id,
+                nickname: user.nickname || user.uniqueId || '—',
+                avatar: avatar || user.avatar || user.profilePictureUrl || '',
+                score: diamonds
+            };
+            gifters.push(g);
+        }
+        gifters.sort((a, b) => b.score - a.score);
+        render();
+    }
+
+    if (isMock) {
+        // Preview only, never used on the real stream.
+        applyList([
+            { uniqueId: 'preview1', nickname: 'Preview Gifter', avatar: '', score: 128400 },
+            { uniqueId: 'preview2', nickname: 'Second', avatar: '', score: 4200 }
+        ]);
+        return;
+    }
+
+    if (params.get('rev') === '1' || params.get('reversed') === 'true') {
+        document.body.classList.add('reversed');
+    }
+
+    function connect() {
+        const host = location.hostname || 'localhost';
+        const candidates = [];
+        if (window.ENV_CONFIG && window.ENV_CONFIG.EDGE_WS_URL) candidates.push(window.ENV_CONFIG.EDGE_WS_URL);
+        if (host !== 'localhost') candidates.push('ws://' + host + ':8091/ws');
+        candidates.push('ws://127.0.0.1:8091/ws');
+
+        let idx = 0, delay = 800, ws = null;
+        let alive = false;
+
+        function open() {
+            const url = candidates[idx % candidates.length];
+            try { ws = new WebSocket(url); } catch (e) { setTimeout(open, delay); return; }
+
+            ws.onopen = () => { delay = 800; alive = true; };
+
+            ws.onmessage = (ev) => {
+                let msg;
+                try { msg = JSON.parse(ev.data); } catch (e) { return; }
+                const type = msg.type || msg.event;
+                const data = msg.data || msg;
+                switch (type) {
+                    case 'top_gifters_update':
+                        applyList(data.top50 || []);
+                        break;
+                    case 'leaderboard_update':
+                        applyList(data.topGifts || []);
+                        break;
+                    case 'gift_overlay_update': {
+                        const u = data.user || {};
+                        const diamonds = Number(data.diamondCount) || 0;
+                        if (diamonds > 0) addGift(u, diamonds, u.avatar || u.profilePictureUrl || '');
+                        break;
+                    }
+                    case 'goal_progress_update':
+                    case 'stream-state-updated':
+                        break;
+                }
+            };
+
+            ws.onclose = () => {
+                alive = false;
+                delay = Math.min(delay * 1.6, 15000);
+                setTimeout(open, delay);
+            };
+            ws.onerror = () => { try { ws.close(); } catch (e) {} };
+        }
+
+        open();
+        window.__taifAlive = () => alive;
+    }
+
+    connect();
+})();
+</script>
+</body>
+</html>
