@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scene · KurdOverlay</title>
+  <link rel="icon" href="/assets/img/ko-logo-flat.svg?v=20261117k" type="image/svg+xml">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+    }
+    #sbSceneStage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      background: transparent;
+      overflow: hidden;
+    }
+    .sb-layer {
+      position: absolute;
+      overflow: visible;
+      background: transparent;
+    }
+    .sb-layer__body {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+    .sb-layer__inner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: top left;
+    }
+    .sb-layer__iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+  <div id="sbSceneStage"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var DEFAULT_W = 1920;
+    var DEFAULT_H = 1080;
+    var MIN_SCENE = 1;
+    var MAX_SCENE = 5;
+
+    var params = new URLSearchParams(window.location.search || '');
+    var uid = params.get('uid') || '';
+    var sceneIndex = clampScene(Number(params.get('scene')));
+    var canvasW = DEFAULT_W;
+    var canvasH = DEFAULT_H;
+
+    var stage = document.getElementById('sbSceneStage');
+    var lastSignature = '';
+    var refetchTimer = null;
+
+    function clampScene(n) {
+      return (Number.isInteger(n) && n >= MIN_SCENE && n <= MAX_SCENE) ? n : MIN_SCENE;
+    }
+
+    function clampInt(value, min, max, fallback) {
+      var n = Number(value);
+      return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
+    }
+
+    function apiBase() {
+      try {
+        if (window.ENV_CONFIG && window.ENV_CONFIG.API_URL) {
+          return String(window.ENV_CONFIG.API_URL).replace(/\/+$/, '');
+        }
+      } catch (e) {}
+      return window.location.origin;
+    }
+
+    function settingsUrl() {
+      var base = apiBase() + '/api/widget/scene/settings';
+      // The builder omits `scene` for scene 1, so keep the same convention.
+      if (sceneIndex === MIN_SCENE) return base;
+      return base + '?scene=' + encodeURIComponent(String(sceneIndex));
+    }
+
+    function widgetSrc(path) {
+      if (!path) return 'about:blank';
+      var url;
+      try {
+        url = new URL(path, window.location.origin);
+      } catch (e) {
+        return 'about:blank';
+      }
+      if (url.origin !== window.location.origin) return 'about:blank';
+      if (uid) {
+        url.searchParams.set('uid', uid);
+      } else {
+        url.searchParams.set('mock', '1');
+        url.searchParams.set('preview', '1');
+      }
+      url.searchParams.set('embedded', '1');
+      url.searchParams.set('mute', '1');
+      return url.toString();
+    }
+
+    function normalizeScene(input) {
+      var s = (input && typeof input === 'object') ? input : {};
+      var c = (s.canvas && typeof s.canvas === 'object') ? s.canvas : {};
+      return {
+        canvas: {
+          width: clampInt(c.width, 640, 3840, DEFAULT_W),
+          height: clampInt(c.height, 360, 2160, DEFAULT_H)
+        },
+        layers: Array.isArray(s.layers) ? s.layers : []
+      };
+    }
+
+    function layerScale(layer) {
+      var sc = layer && layer.scale;
+      return {
+        x: Number(sc && sc.x) > 0 ? Number(sc.x) : 1,
+        y: Number(sc && sc.y) > 0 ? Number(sc.y) : 1
+      };
+    }
+
+    function layerCrop(layer) {
+      var c = (layer && layer.crop && typeof layer.crop === 'object') ? layer.crop : {};
+      return {
+        top: Math.max(0, Number(c.top) || 0),
+        right: Math.max(0, Number(c.right) || 0),
+        bottom: Math.max(0, Number(c.bottom) || 0),
+        left: Math.max(0, Number(c.left) || 0)
+      };
+    }
+
+    function layerBox(layer) {
+      var rect = layer && layer.rect && typeof layer.rect === 'object' ? layer.rect : {};
+      var crop = layerCrop(layer);
+      var scale = layerScale(layer);
+      var w = Math.max(40, (Number(rect.w) || 0) - crop.left - crop.right);
+      var h = Math.max(40, (Number(rect.h) || 0) - crop.top - crop.bottom);
+      return {
+        x: Number(rect.x) || 0,
+        y: Number(rect.y) || 0,
+        w: w,
+        h: h,
+        sx: scale.x,
+        sy: scale.y,
+        crop: crop,
+        outW: w * scale.x,
+        outH: h * scale.y
+      };
+    }
+
+    function clipPathFor(box) {
+      var top = Math.max(0, -box.y);
+      var right = Math.max(0, box.x + box.outW - canvasW);
+      var bottom = Math.max(0, box.y + box.outH - canvasH);
+      var left = Math.max(0, -box.x);
+      if (!top && !right && !bottom && !left) return 'none';
+      return 'inset(' + top + 'px ' + right + 'px ' + bottom + 'px ' + left + 'px)';
+    }
+
+    function innerTransform(box) {
+      return 'scale(' + box.sx + ',' + box.sy + ') translate(' +
+        (-box.crop.left) + 'px,' + (-box.crop.top) + 'px)';
+    }
+
+    function render(scene) {
+      var layers = scene.layers
+        .filter(function (layer) {
+          return layer && layer.visible !== false && typeof layer.widgetKey === 'string' && layer.widgetKey;
+        })
+        .slice()
+        .sort(function (a, b) {
+          return (Number(a.zIndex) || 0) - (Number(b.zIndex) || 0);
+        });
+
+      stage.innerHTML = '';
+      stage.style.width = canvasW + 'px';
+      stage.style.height = canvasH + 'px';
+
+      layers.forEach(function (layer) {
+        var box = layerBox(layer);
+        var rect = layer.rect || {};
+
+        var outer = document.createElement('div');
+        outer.className = 'sb-layer';
+        outer.style.left = box.x + 'px';
+        outer.style.top = box.y + 'px';
+        outer.style.width = box.outW + 'px';
+        outer.style.height = box.outH + 'px';
+        outer.style.zIndex = String(Number(layer.zIndex) || 1);
+
+        var body = document.createElement('div');
+        body.className = 'sb-layer__body';
+        var clip = clipPathFor(box);
+        body.style.clipPath = clip;
+        body.style.webkitClipPath = clip;
+
+        var inner = document.createElement('div');
+        inner.className = 'sb-layer__inner';
+        inner.style.width = (Number(rect.w) || 0) + 'px';
+        inner.style.height = (Number(rect.h) || 0) + 'px';
+        inner.style.transform = innerTransform(box);
+
+        var iframe = document.createElement('iframe');
+        iframe.className = 'sb-layer__iframe';
+        iframe.setAttribute('allow', 'fullscreen');
+        iframe.setAttribute('loading', 'eager');
+        iframe.setAttribute('scrolling', 'no');
+        iframe.src = widgetSrc(layer.path || '');
+
+        inner.appendChild(iframe);
+        body.appendChild(inner);
+        outer.appendChild(body);
+        stage.appendChild(outer);
+      });
+
+      fitToViewport();
+    }
+
+    function fitToViewport() {
+      var vw = window.innerWidth || 0;
+      var vh = window.innerHeight || 0;
+      var scale = Math.min(vw / canvasW, vh / canvasH);
+      if (!Number.isFinite(scale) || scale <= 0) scale = 1;
+      stage.style.transform = 'scale(' + scale + ')';
+      stage.style.left = Math.max(0, (vw - canvasW * scale) / 2) + 'px';
+      stage.style.top = Math.max(0, (vh - canvasH * scale) / 2) + 'px';
+    }
+
+    function load(force) {
+      return fetch(settingsUrl(), { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          var scene = normalizeScene(data && data.settings);
+          canvasW = scene.canvas.width;
+          canvasH = scene.canvas.height;
+          var signature = JSON.stringify(scene);
+          if (!force && signature === lastSignature) return;
+          lastSignature = signature;
+          render(scene);
+        })
+        .catch(function (err) {
+          console.warn('[Scene] load failed', err);
+        });
+    }
+
+    function scheduleLoad(force) {
+      if (refetchTimer) clearTimeout(refetchTimer);
+      refetchTimer = setTimeout(function () {
+        refetchTimer = null;
+        load(!!force);
+      }, 200);
+    }
+
+    // Same-browser live updates from the scene builder tab.
+    try {
+      var channel = new BroadcastChannel('tikoverlay-scene:' + uid);
+      channel.onmessage = function (event) {
+        var data = event && event.data;
+        if (!data || data.type !== 'scene-updated') return;
+        if (data.sceneIndex != null && Number(data.sceneIndex) !== sceneIndex) return;
+        scheduleLoad(false);
+      };
+    } catch (e) {}
+
+    // Cross-browser / OBS live updates.
+    (function connectSocket() {
+      var url = '';
+      try {
+        if (window.ENV_CONFIG && window.ENV_CONFIG.EDGE_WS_URL) {
+          url = String(window.ENV_CONFIG.EDGE_WS_URL);
+        }
+      } catch (e) {}
+      if (!url) {
+        var host = window.location.hostname;
+        var isLocal = host === 'localhost' || host === '127.0.0.1' || host === '' ||
+          host.indexOf('192.168.') === 0 || host.indexOf('10.') === 0 ||
+          window.location.protocol === 'file:';
+        url = isLocal ? 'ws://localhost:8091/ws' : 'wss://edge.tikoverlay.live/ws';
+      }
+
+      var socket;
+      try {
+        socket = new WebSocket(url);
+      } catch (e) {
+        setTimeout(connectSocket, 3000);
+        return;
+      }
+
+      socket.onmessage = function (event) {
+        var msg;
+        try { msg = JSON.parse(event.data); } catch (e) { return; }
+        if (!msg || msg.type !== 'scene_updated') return;
+        var data = msg.data || {};
+        if (data.sceneIndex != null && Number(data.sceneIndex) !== sceneIndex) return;
+        scheduleLoad(false);
+      };
+      socket.onclose = function () { setTimeout(connectSocket, 3000); };
+      socket.onerror = function () { try { socket.close(); } catch (e) {} };
+    })();
+
+    window.addEventListener('resize', fitToViewport);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) scheduleLoad(false);
+    });
+    // Safety net for browsers/sources that drop the socket.
+    setInterval(function () { load(false); }, 15000);
+
+    load(true);
+  })();
+  </script>
+</body>
+</html>

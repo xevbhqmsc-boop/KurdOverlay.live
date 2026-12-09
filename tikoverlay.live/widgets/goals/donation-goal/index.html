@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="/assets/b/aa9c4c6deef9b265.js"></script>
+  <link rel="icon" href="/assets/img/ko-logo-flat.svg?v=20261117k" type="image/svg+xml">
+  <meta charset="UTF-8">
+  <title>Donation Goal — KurdOverlay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Almarai:wght@400;700;800&family=Cairo:wght@400;700;800;900&family=Changa:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lateef:wght@400;700&family=Markazi+Text:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&family=Scheherazade+New:wght@400;500;600;700&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/thmanyah-font.css">
+  <link rel="stylesheet" href="/widgets/goals/donation-goal/widget.css">
+</head>
+<body>
+  <div class="donation-goal-themes-stage">
+    <div id="donation-goal-theme-mount"></div>
+  </div>
+
+  <script src="/assets/b/8c386c8dbec5a57f.js"></script>
+  <script src="/assets/b/28b98888f9aaae4a.js"></script>
+  <script src="/assets/b/819b510a0c2e9b10.js"></script>
+  <script src="/assets/b/cbf530b9eeedf91b.js?v=20261117luxe"></script>
+  <script src="/assets/b/ed5c0a69e859e0e9.js"></script>
+  <script src="/assets/b/59b4cd642d8d29c0.js?v=20261117luxe"></script>
+  <script>
+    /*
+     * Dashboard preview embed only (iframe).
+     * Fits the selected design inside the small preview frame / thumbnail:
+     * measures the painted content bounds (image alpha bounds and masks aware,
+     * ignoring the theme's own overflow clipping so the real artwork size is
+     * known) and scales + centers it so nothing is cropped. A verification
+     * pass re-measures after applying and corrects the scale, because some
+     * themes lay themselves out again after the first paint.
+     * No theme is skipped any more: cozy used to be left alone because its engine scales itself, but that left it cropped in the small thumbnails.
+     * When the widget is opened directly (OBS / overlay URL) nothing changes.
+     */
+    (function () {
+      if (window.self === window.top) return;
+
+      var PAD = 12;
+      var MAX_SCALE = 1.6;
+      var MIN_SCALE = 0.05;
+      var SKIP_THEMES = {};
+
+      var cache = { key: '', s: 1, tx: 0, ty: 0, rl: 0, rt: 0 };
+      var alphaCache = window.WeakMap ? new WeakMap() : null;
+      var pending = false;
+
+      function rootEl() {
+        return document.querySelector('[id$="-theme-root"]') ||
+               document.querySelector('[data-theme]');
+      }
+
+      function important(el, prop, value) {
+        try { el.style.setProperty(prop, value, 'important'); }
+        catch (e) { el.style[prop] = value; }
+      }
+
+      function prepViewport() {
+        important(document.documentElement, 'overflow', 'hidden');
+        if (document.body) important(document.body, 'overflow', 'hidden');
+      }
+
+      function hasDirectText(el) {
+        for (var i = 0; i < el.childNodes.length; i++) {
+          var node = el.childNodes[i];
+          if (node.nodeType === 3 && node.nodeValue && node.nodeValue.trim().length) return true;
+        }
+        return false;
+      }
+
+      function hasPaint(cs) {
+        if (cs.backgroundImage && cs.backgroundImage !== 'none') return true;
+        var bg = cs.backgroundColor || '';
+        if (bg && bg !== 'transparent') {
+          var m = /rgba?\(([^)]+)\)/.exec(bg);
+          if (!m) return true;
+          var parts = m[1].split(',');
+          if (parts.length < 4 || parseFloat(parts[3]) > 0.05) return true;
+        }
+        return parseFloat(cs.borderTopWidth) > 0 ||
+               parseFloat(cs.borderRightWidth) > 0 ||
+               parseFloat(cs.borderBottomWidth) > 0 ||
+               parseFloat(cs.borderLeftWidth) > 0;
+      }
+
+      function isMasked(cs) {
+        if (cs.clipPath && cs.clipPath !== 'none') return true;
+        if (cs.maskImage && cs.maskImage !== 'none') return true;
+        if (cs.webkitMaskImage && cs.webkitMaskImage !== 'none') return true;
+        return false;
+      }
+
+      function alphaBounds(img) {
+        if (alphaCache && alphaCache.has(img)) return alphaCache.get(img);
+        if (!img.complete || !img.naturalWidth || !img.naturalHeight) return null;
+        var out = null;
+        try {
+          var nw = img.naturalWidth, nh = img.naturalHeight;
+          var k = Math.min(1, 512 / Math.max(nw, nh));
+          var cw = Math.max(1, Math.round(nw * k));
+          var ch = Math.max(1, Math.round(nh * k));
+          var canvas = document.createElement('canvas');
+          canvas.width = cw;
+          canvas.height = ch;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var px = ctx.getImageData(0, 0, cw, ch).data;
+          var x1 = cw, y1 = ch, x2 = -1, y2 = -1;
+          for (var y = 0; y < ch; y++) {
+            for (var x = 0; x < cw; x++) {
+              if (px[(y * cw + x) * 4 + 3] > 16) {
+                if (x < x1) x1 = x;
+                if (x > x2) x2 = x;
+                if (y < y1) y1 = y;
+                if (y > y2) y2 = y;
+              }
+            }
+          }
+          if (x2 >= x1 && y2 >= y1) {
+            out = { x1: x1 / cw, y1: y1 / ch, x2: (x2 + 1) / cw, y2: (y2 + 1) / ch };
+          }
+        } catch (e) { out = null; }
+        if (alphaCache) alphaCache.set(img, out);
+        return out;
+      }
+
+      /* Painted bounds in viewport coordinates. Ancestor overflow clipping is
+       * deliberately ignored: themes clip their scene to the frame, which made
+       * oversized artwork look "already fitting" and left it cropped. */
+      function paintedBounds(root) {
+        var nodes = root.querySelectorAll('*');
+        var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+        for (var i = 0; i < nodes.length; i++) {
+          var el = nodes[i];
+          if (el.classList && el.classList.contains('goal-label')) continue;
+          var cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
+          if (isMasked(cs)) continue;
+          var tag = el.tagName;
+          var isImg = tag === 'IMG';
+          var painted = isImg || tag === 'SVG' || tag === 'CANVAS' || tag === 'VIDEO' ||
+                        hasPaint(cs) || hasDirectText(el);
+          if (!painted) continue;
+          var r = el.getBoundingClientRect();
+          if (r.width < 2 || r.height < 2) continue;
+          if (isImg) {
+            var a = alphaBounds(el);
+            if (a) {
+              r = {
+                left: r.left + a.x1 * r.width,
+                top: r.top + a.y1 * r.height,
+                right: r.left + a.x2 * r.width,
+                bottom: r.top + a.y2 * r.height
+              };
+            }
+          }
+          if (r.right - r.left < 2 || r.bottom - r.top < 2) continue;
+          if (r.left < x1) x1 = r.left;
+          if (r.top < y1) y1 = r.top;
+          if (r.right > x2) x2 = r.right;
+          if (r.bottom > y2) y2 = r.bottom;
+        }
+        if (x2 <= x1 || y2 <= y1) return null;
+        return { l: x1, t: y1, r: x2, b: y2 };
+      }
+
+      function setRootTransform(root, s, tx, ty) {
+        root.style.transformOrigin = '0 0';
+        root.style.transform = 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + s.toFixed(5) + ')';
+      }
+
+      function overflowOf(box, vw, vh) {
+        return Math.max(-box.l, -box.t, box.r - vw, box.b - vh);
+      }
+
+      function fitGeneric(root, theme) {
+        var vw = window.innerWidth || 0;
+        var vh = window.innerHeight || 0;
+        if (vw < 2 || vh < 2) return false;
+        var key = theme + '|' + vw + 'x' + vh;
+
+        if (cache.key === key) {
+          setRootTransform(root, cache.s, cache.tx, cache.ty);
+          var check = paintedBounds(root);
+          if (!check || overflowOf(check, vw, vh) <= 0.5) return true;
+          cache.key = '';
+        }
+
+        root.style.transform = 'none';
+        root.style.transformOrigin = '0 0';
+        var base = root.getBoundingClientRect();
+        var rl = base.left, rt = base.top;
+
+        var box = paintedBounds(root);
+        if (!box) return false;
+        var w = box.r - box.l;
+        var h = box.b - box.t;
+        if (w < 4 || h < 4) return false;
+
+        var s = Math.max(MIN_SCALE, Math.min(MAX_SCALE, Math.min((vw - PAD * 2) / w, (vh - PAD * 2) / h)));
+        var cx = (box.l + box.r) / 2 - rl;
+        var cy = (box.t + box.b) / 2 - rt;
+        var tx = vw / 2 - s * cx - rl;
+        var ty = vh / 2 - s * cy - rt;
+        setRootTransform(root, s, tx, ty);
+
+        /* Verification: themes may re-layout after the first paint and glows
+         * paint a little outside the measured artwork. Shrink/grow until the
+         * real painted box sits inside the frame with the intended padding. */
+        for (var pass = 0; pass < 3; pass++) {
+          var now = paintedBounds(root);
+          if (!now) break;
+          var nw = now.r - now.l;
+          var nh = now.b - now.t;
+          if (nw < 2 || nh < 2) break;
+          var k = Math.min((vw - PAD * 2) / nw, (vh - PAD * 2) / nh);
+          if (!isFinite(k) || k <= 0) break;
+          if (k > 0.995 && k < 1.005 && overflowOf(now, vw, vh) <= 0.5) break;
+          k = Math.max(0.2, Math.min(5, k));
+          var next = Math.max(MIN_SCALE, Math.min(MAX_SCALE, s * k));
+          if (Math.abs(next - s) < 0.0005) break;
+          s = next;
+          cx = (now.l + now.r) / 2 - rl;
+          cy = (now.t + now.b) / 2 - rt;
+          tx = vw / 2 - s * cx - rl;
+          ty = vh / 2 - s * cy - rt;
+          setRootTransform(root, s, tx, ty);
+        }
+
+        cache = { key: key, s: s, tx: tx, ty: ty, rl: rl, rt: rt };
+        return true;
+      }
+
+      function apply() {
+        prepViewport();
+        var root = rootEl();
+        if (!root) {
+          cache.key = '';
+          return;
+        }
+        var theme = root.getAttribute('data-theme') || 'bar';
+        if (SKIP_THEMES[theme]) {
+          cache.key = '';
+          return;
+        }
+        fitGeneric(root, theme);
+      }
+
+      function schedule() {
+        if (pending) return;
+        pending = true;
+        var raf = window.requestAnimationFrame || function (fn) { return window.setTimeout(fn, 16); };
+        raf(function () {
+          pending = false;
+          apply();
+        });
+      }
+
+      function boot() {
+        prepViewport();
+        apply();
+        window.addEventListener('resize', schedule);
+        var mount = document.getElementById('follow-goal-theme-mount') ||
+                    document.querySelector('[id$="-theme-mount"]');
+        if (mount && window.MutationObserver) {
+          new window.MutationObserver(schedule).observe(mount, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['data-theme']
+          });
+        }
+        function remeasure() {
+          cache.key = '';
+          schedule();
+        }
+        document.addEventListener('load', remeasure, true);
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(remeasure).catch(function () {});
+        }
+        window.setTimeout(remeasure, 300);
+        window.setTimeout(remeasure, 900);
+        window.setTimeout(remeasure, 1800);
+        window.setInterval(apply, 1000);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+
+</body>
+</html>

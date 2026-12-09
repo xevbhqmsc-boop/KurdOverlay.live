@@ -1,0 +1,326 @@
+/* ============================================================
+   Donation Goal — "Luxe" theme
+   Premium glass card: progress ring + amount + glowing bar.
+   Accent colour comes from the dashboard (applyColor) and is
+   exposed as --luxe-accent / --luxe-accent-rgb / -soft / -deep.
+   ============================================================ */
+
+#donation-goal-theme-root {
+  --luxe-accent: #22c55e;
+  --luxe-accent-rgb: 34, 197, 94;
+  --luxe-accent-soft: #86efac;
+  --luxe-accent-deep: #12662f;
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  box-sizing: border-box;
+  direction: ltr;
+}
+
+/* ---------- card ---------- */
+
+.luxe-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  width: 520px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 22px 26px;
+  border-radius: 26px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(120% 170% at 0% 0%, rgba(var(--luxe-accent-rgb), 0.17), transparent 58%),
+    linear-gradient(152deg, rgba(26, 28, 34, 0.95) 0%, rgba(11, 12, 15, 0.97) 58%, rgba(18, 20, 25, 0.96) 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 26px 60px -26px rgba(0, 0, 0, 0.92);
+}
+
+/* soft accent aurora behind the content */
+.luxe-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -150px;
+  left: -110px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--luxe-accent-rgb), 0.55), transparent 68%);
+  filter: blur(8px);
+  opacity: 0.5;
+  animation: luxeDrift 11s ease-in-out infinite alternate;
+}
+
+/* top hairline + slow diagonal sheen */
+.luxe-card::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent, rgba(var(--luxe-accent-rgb), 0.55), transparent) top / 100% 1px no-repeat,
+    linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.055) 48%, transparent 58%);
+  background-position: 0 0, -60% 0;
+  background-repeat: no-repeat;
+  animation: luxeSheen 7s ease-in-out infinite;
+}
+
+/* ---------- ring ---------- */
+
+.luxe-ring {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: 118px;
+  height: 118px;
+}
+
+.luxe-ring__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.luxe-ring__track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.09);
+  stroke-width: 9;
+}
+
+.luxe-ring__value {
+  fill: none;
+  stroke: url(#luxeRingGrad);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 326.726;
+  stroke-dashoffset: 326.726;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 0.8, 0.28, 1);
+  filter: drop-shadow(0 0 7px rgba(var(--luxe-accent-rgb), 0.7));
+}
+
+.luxe-ring__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.luxe-ring__pct {
+  font-family: "Lemon", "Foda", "Segoe UI", sans-serif;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  text-shadow: 0 0 18px rgba(var(--luxe-accent-rgb), 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- body ---------- */
+
+.luxe-body {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.luxe-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.luxe-badge {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  color: var(--luxe-accent-soft);
+  background: linear-gradient(150deg, rgba(var(--luxe-accent-rgb), 0.3), rgba(var(--luxe-accent-rgb), 0.05));
+  box-shadow:
+    0 0 0 1px rgba(var(--luxe-accent-rgb), 0.35) inset,
+    0 8px 18px -10px rgba(var(--luxe-accent-rgb), 0.95);
+}
+
+.luxe-badge svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.luxe-title {
+  min-width: 0;
+  font-family: "Lemon", "Foda", "Segoe UI", sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.93);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.luxe-amounts {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.luxe-amount {
+  flex: 0 0 auto;
+  font-family: "Lemon", "Foda", "Segoe UI", sans-serif;
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  text-shadow: 0 0 24px rgba(var(--luxe-accent-rgb), 0.35);
+  font-variant-numeric: tabular-nums;
+}
+
+.luxe-amount-sep {
+  flex: 0 0 auto;
+  font-family: "Lemon", "Foda", "Segoe UI", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.26);
+}
+
+.luxe-goal {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Lemon", "Foda", "Segoe UI", sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.5);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- bar ---------- */
+
+.luxe-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.65) inset,
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.luxe-bar__fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--luxe-accent-deep), var(--luxe-accent) 58%, var(--luxe-accent-soft));
+  box-shadow: 0 0 16px rgba(var(--luxe-accent-rgb), 0.55);
+  transition: width 0.9s cubic-bezier(0.22, 0.8, 0.28, 1);
+}
+
+/* travelling highlight (pseudo-element so the preview fitter ignores it) */
+.luxe-bar__fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  transform: translateX(-120%);
+  animation: luxeShine 2.9s ease-in-out infinite;
+}
+
+.luxe-bar__tip {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 50%;
+  background: #ffffff;
+  opacity: 0;
+  transform: translateY(-50%);
+  box-shadow:
+    0 0 0 3px rgba(var(--luxe-accent-rgb), 0.32),
+    0 0 16px rgba(var(--luxe-accent-rgb), 0.9);
+  transition: left 0.9s cubic-bezier(0.22, 0.8, 0.28, 1), opacity 0.3s ease;
+}
+
+/* ---------- complete ---------- */
+
+#donation-goal-theme-root.is-complete .luxe-card {
+  box-shadow:
+    0 0 0 1px rgba(var(--luxe-accent-rgb), 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 0 42px rgba(var(--luxe-accent-rgb), 0.3),
+    0 26px 60px -26px rgba(0, 0, 0, 0.92);
+}
+
+#donation-goal-theme-root.is-complete .luxe-ring__value {
+  animation: luxeRingPulse 1.9s ease-in-out infinite;
+}
+
+#donation-goal-theme-root.is-complete .luxe-amount {
+  color: var(--luxe-accent-soft);
+}
+
+/* ---------- motion ---------- */
+
+@keyframes luxeDrift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(26px, 18px) scale(1.12); }
+}
+
+@keyframes luxeSheen {
+  0%, 55% { background-position: 0 0, -70% 0; }
+  85%, 100% { background-position: 0 0, 170% 0; }
+}
+
+@keyframes luxeShine {
+  0% { transform: translateX(-120%); }
+  55%, 100% { transform: translateX(140%); }
+}
+
+@keyframes luxeRingPulse {
+  0%, 100% { filter: drop-shadow(0 0 7px rgba(var(--luxe-accent-rgb), 0.7)); }
+  50% { filter: drop-shadow(0 0 14px rgba(var(--luxe-accent-rgb), 1)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #donation-goal-theme-root *,
+  #donation-goal-theme-root *::before,
+  #donation-goal-theme-root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
